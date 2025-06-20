@@ -26,6 +26,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        String path = request.getRequestURI();
+        if (path.startsWith("/api/oauth/login")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
 
         String header = request.getHeader("Authorization");
 
