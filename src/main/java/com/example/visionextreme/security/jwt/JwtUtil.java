@@ -4,6 +4,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -23,7 +24,7 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(this.jwtSecret));
     }
 
-    public String generateTokenFromUserEmail(String email) {
+    public final String generateTokenFromUserEmail(String email) {
         return Jwts.builder()
                 .subject(email)
                 .issuedAt(new Date())
@@ -32,20 +33,19 @@ public class JwtUtil {
                 .compact();
     }
 
-    public boolean validateJwtToken(String authToken) {
+    public final void validateJwtToken(String authToken) {
         try {
             Jwts.parser()
                     .verifyWith((SecretKey) key())
                     .build()
                     .parseSignedClaims(authToken);
-            return true;
         }
         catch (Exception e) {
-            return false;
+            throw new BadCredentialsException(e.getMessage());
         }
     }
 
-    public String getUserEmailFromJwtToken(String token) {
+    public final String getUserEmailFromJwtToken(String token) {
         return Jwts.parser()
                 .verifyWith((SecretKey) key())
                 .build()

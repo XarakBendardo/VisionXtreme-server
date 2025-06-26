@@ -1,0 +1,19 @@
+package com.example.visionextreme.repository;
+
+import org.springframework.stereotype.Repository;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Repository
+public class AuthCodeRepository {
+    private final Map<String, String> code2Token = new ConcurrentHashMap<>();
+
+    public final void saveCodeTokenPair(String code, String token) {
+        this.code2Token.put(code, token);
+    }
+
+    public final String removeCodeTokenPair(String code) {
+        return this.code2Token.remove(code);
+    }
+}
