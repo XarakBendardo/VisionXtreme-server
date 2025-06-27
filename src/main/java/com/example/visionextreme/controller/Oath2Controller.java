@@ -4,10 +4,10 @@ import com.example.visionextreme.dto.CodeExchangeRequest;
 import com.example.visionextreme.dto.CodeExchangeResponse;
 import com.example.visionextreme.service.Oauth2Service;
 import jakarta.servlet.http.HttpServletResponse;
-import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 
@@ -27,14 +27,13 @@ public class Oath2Controller {
 
     @PostMapping("exchange-code")
     public final ResponseEntity<CodeExchangeResponse> exchangeCodeToToken(@RequestBody CodeExchangeRequest request) {
-        String token = this.oauth2Service.consumeCode(request.code());
-        if (token != null) {
-            return ResponseEntity.ok(new CodeExchangeResponse(token, ""));
+        if (request.code() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Authorization code missing.");
         }
-
-        return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(new CodeExchangeResponse(null, "Invalid code"));
+        String token = this.oauth2Service.consumeCode(request.code());
+        if (token == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid authorization code.");
+        }
+        return ResponseEntity.ok(new CodeExchangeResponse(token));
     }
-
 }

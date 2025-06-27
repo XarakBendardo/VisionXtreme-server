@@ -1,3 +1,3 @@
 package com.example.visionextreme.dto;
 
-public record CodeExchangeResponse(String token, String errorMsg) {}
+public record CodeExchangeResponse(String token) {}

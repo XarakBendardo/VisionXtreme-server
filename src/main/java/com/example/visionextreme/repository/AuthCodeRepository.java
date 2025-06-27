@@ -14,6 +14,11 @@ public class AuthCodeRepository {
     }
 
     public final String removeCodeTokenPair(String code) {
-        return this.code2Token.remove(code);
+        try {
+            return this.code2Token.remove(code);
+        }
+        catch (Exception e) {
+            return null;
+        }
     }
 }
