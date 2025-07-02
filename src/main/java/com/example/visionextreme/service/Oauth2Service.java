@@ -1,6 +1,6 @@
 package com.example.visionextreme.service;
 
-import com.example.visionextreme.repository.AuthCodeRepository;
+import com.example.visionextreme.repository.iface.AuthCodeRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
