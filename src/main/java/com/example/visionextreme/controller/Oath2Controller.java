@@ -2,7 +2,9 @@ package com.example.visionextreme.controller;
 
 import com.example.visionextreme.dto.CodeExchangeRequest;
 import com.example.visionextreme.dto.CodeExchangeResponse;
+import com.example.visionextreme.security.jwt.JwtUtil;
 import com.example.visionextreme.service.Oauth2Service;
+import com.example.visionextreme.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,10 +16,14 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/api/oauth")
 public class Oath2Controller {
+    private final JwtUtil jwtUtil;
     private final Oauth2Service oauth2Service;
+    private final UserService userService;
 
-    public Oath2Controller(Oauth2Service oauth2Service) {
+    public Oath2Controller(JwtUtil jwtUtil, Oauth2Service oauth2Service, UserService userService) {
+        this.jwtUtil = jwtUtil;
         this.oauth2Service = oauth2Service;
+        this.userService = userService;
     }
 
     @GetMapping("/login")
@@ -34,6 +40,9 @@ public class Oath2Controller {
         if (token == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid authorization code.");
         }
+
+        String username = this.jwtUtil.getUserEmailFromJwtToken(token);
+        this.userService.createIfDoesntExist(username);
         return ResponseEntity.ok(new CodeExchangeResponse(token));
     }
 }
