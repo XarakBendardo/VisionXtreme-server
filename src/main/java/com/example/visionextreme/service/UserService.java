@@ -4,8 +4,6 @@ import com.example.visionextreme.repository.iface.ProjectRepository;
 import com.example.visionextreme.repository.iface.UserRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 public class UserService {
     private final UserRepository userRepository;
@@ -21,9 +19,5 @@ public class UserService {
             this.userRepository.createUser(username);
             this.projectRepository.createUserProjectsDir(username);
         }
-    }
-
-    public List<String> getUserProjectList(String userName) {
-        return this.projectRepository.getUserProjectList(userName);
     }
 }
