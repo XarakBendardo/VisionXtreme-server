@@ -53,5 +53,10 @@ public class JwtUtil {
                 .getPayload()
                 .getSubject();
     }
+
+    public final String getUserNameFromAuthorizationHeader(String header) {
+        String token = header.substring(7);
+        return this.getUserEmailFromJwtToken(token);
+    }
 }
 
