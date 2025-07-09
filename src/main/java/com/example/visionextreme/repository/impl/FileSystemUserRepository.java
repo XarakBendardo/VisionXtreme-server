@@ -1,7 +1,7 @@
 package com.example.visionextreme.repository.impl;
 
 import com.example.visionextreme.repository.iface.UserRepository;
-import org.springframework.beans.factory.annotation.Value;
+import com.example.visionextreme.util.FileSystemUtil;
 import org.springframework.stereotype.Repository;
 
 import java.io.IOException;
@@ -11,13 +11,16 @@ import java.nio.file.Paths;
 
 @Repository
 public class FileSystemUserRepository implements UserRepository {
-    @Value("${storage.directory.users}")
-    private String usersStorageDir;
+    private final FileSystemUtil fileSystemUtil;
+
+    public FileSystemUserRepository(FileSystemUtil fileSystemUtil) {
+        this.fileSystemUtil = fileSystemUtil;
+    }
 
     @Override
     public final void createUser(String username) {
         try {
-            Files.createFile(this.getUserPath(username));
+            Files.createFile(this.fileSystemUtil.getUserPath(username));
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
@@ -25,10 +28,6 @@ public class FileSystemUserRepository implements UserRepository {
 
     @Override
     public final boolean userExists(String username) {
-        return Files.exists(this.getUserPath(username));
-    }
-
-    private Path getUserPath(String username) {
-        return Paths.get(this.usersStorageDir + "/" + username);
+        return Files.exists(this.fileSystemUtil.getUserPath(username));
     }
 }

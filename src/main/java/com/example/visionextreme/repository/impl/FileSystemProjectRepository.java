@@ -2,7 +2,7 @@ package com.example.visionextreme.repository.impl;
 
 import com.example.visionextreme.dto.Project;
 import com.example.visionextreme.repository.iface.ProjectRepository;
-import org.springframework.beans.factory.annotation.Value;
+import com.example.visionextreme.util.FileSystemUtil;
 import org.springframework.stereotype.Repository;
 
 import java.io.IOException;
@@ -13,20 +13,22 @@ import java.util.List;
 
 @Repository
 public class FileSystemProjectRepository implements ProjectRepository {
+    private final FileSystemUtil fileSystemUtil;
 
-    @Value("${storage.directory.projects}")
-    private String projectsStorageDir;
+    public FileSystemProjectRepository(FileSystemUtil fileSystemUtil) {
+        this.fileSystemUtil = fileSystemUtil;
+    }
 
     @Override
     public final boolean projectExists(String userName, String projectName) {
-        var projectPath = this.getProjectDir(userName, projectName);
+        var projectPath = this.fileSystemUtil.getProjectDir(userName, projectName);
         System.out.println(projectPath);
         return Files.exists(projectPath);
     }
 
     @Override
     public final Project createProject(String userName, String projectName) {
-        var path = this.getProjectDir(userName, projectName);
+        var path = this.fileSystemUtil.getProjectDir(userName, projectName);
         try {
             Files.createDirectory(path);
             return new Project(projectName, userName);
@@ -37,7 +39,7 @@ public class FileSystemProjectRepository implements ProjectRepository {
 
     @Override
     public void createUserProjectsDir(String userName) {
-        var path = this.getUserProjectsDir(userName);
+        var path = this.fileSystemUtil.getUserProjectsDir(userName);
         try {
             Files.createDirectory(path);
         }
@@ -48,7 +50,7 @@ public class FileSystemProjectRepository implements ProjectRepository {
 
     @Override
     public List<String> getUserProjectList(String userName) {
-        var path = this.getUserProjectsDir(userName);
+        var path = this.fileSystemUtil.getUserProjectsDir(userName);
 
         try (var stream = Files.list(path)) {
             return stream
@@ -60,13 +62,5 @@ public class FileSystemProjectRepository implements ProjectRepository {
         catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
-    }
-
-    private Path getUserProjectsDir(String userName) {
-        return Paths.get(this.projectsStorageDir + "/" + userName);
-    }
-
-    private Path getProjectDir(String userName, String projectName) {
-        return this.getUserProjectsDir(userName).resolve(projectName);
     }
 }
