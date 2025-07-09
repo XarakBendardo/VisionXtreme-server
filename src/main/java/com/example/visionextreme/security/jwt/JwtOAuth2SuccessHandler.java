@@ -16,7 +16,7 @@ public class JwtOAuth2SuccessHandler implements AuthenticationSuccessHandler {
     private final JwtUtil jwtUtil;
     private final Oauth2Service oauth2Service;
 
-    @Value("${spring.app.login.success.redirect-url}")
+    @Value("${app.login.success.redirect-url}")
     private String loginSuccessRedirectUrl;
 
     public JwtOAuth2SuccessHandler(JwtUtil jwtUtil, Oauth2Service oauth2Service) {
