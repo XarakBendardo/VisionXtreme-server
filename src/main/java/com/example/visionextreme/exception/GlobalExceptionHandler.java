@@ -24,6 +24,7 @@ public class GlobalExceptionHandler {
     */
     @ExceptionHandler({MultipartException.class, FileCountLimitExceededException.class})
     public ResponseEntity<String> handleMultipartException(Exception e) {
+        e.printStackTrace();
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body("Invalid multipart content: " + e.getMessage() +
@@ -32,6 +33,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleUnexpectedExceptions(Exception e) {
+        e.printStackTrace();
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body("An unexpected error occurred." + e.getClass());

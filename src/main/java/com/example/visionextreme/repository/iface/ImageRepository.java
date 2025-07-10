@@ -1,5 +1,10 @@
 package com.example.visionextreme.repository.iface;
 
-public interface ImageRepository {
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
+public interface ImageRepository {
+    void saveImages(String userName, String projectName, List<MultipartFile> images);
+    void deleteImages(String userName, String projectName);
 }

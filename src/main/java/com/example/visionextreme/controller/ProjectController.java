@@ -19,6 +19,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/project")
@@ -31,10 +32,10 @@ public class ProjectController {
     private int maxMultipartFileCount;
 
     @Value("${app.multipart.max-request-size}")
-    private int maxRequestBodySize;
+    private int maxRequestBodySizeMb;
 
     @Value("${app.multipart.max-file-size}")
-    private int maxFileSize;
+    private int maxFileSizeMb;
 
     public ProjectController(JwtUtil jwtUtil, ProjectService projectService) {
         this.jwtUtil = jwtUtil;
@@ -70,10 +71,46 @@ public class ProjectController {
         return ResponseEntity.ok(
                 new FileUploadInfo(
                         this.maxMultipartFileCount,
-                        this.maxRequestBodySize * megabytes2bytes,
-                        this.maxFileSize * megabytes2bytes
+                        this.maxRequestBodySizeMb * megabytes2bytes,
+                        this.maxFileSizeMb * megabytes2bytes
                 )
         );
+    }
+
+    @PostMapping("/upload-images-chunk/{projectName}")
+    public ResponseEntity<String> uploadImagesChunk(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName,
+            @RequestParam("images") List<MultipartFile> images) {
+        System.out.println("AAAAAAAAAAAAAAAAAA");
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        var notValid = this.findAnyNotValid(images);
+        if (notValid.isPresent()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "File '" + notValid.get().getOriginalFilename() + "' is not a valid image."
+            );
+        }
+        try {
+            this.projectService.uploadImageChunk(userName, projectName, images, 0);
+        }
+        catch (ProjectService.ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesnt exist."
+            );
+        }
+        return ResponseEntity.ok("Ok.");
+    }
+
+    private Optional<MultipartFile> findAnyNotValid(List<MultipartFile> images) {
+        return images.stream()
+                .filter(f -> {
+                    var type = f.getContentType();
+                    return type == null
+                            || !(type.equalsIgnoreCase("image/jpeg") || type.equalsIgnoreCase("image/png"));
+                })
+                .findAny();
     }
 
     @PostMapping("/upload-images")
