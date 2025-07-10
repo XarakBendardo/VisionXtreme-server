@@ -5,6 +5,7 @@ import com.example.visionextreme.dto.Project;
 import com.example.visionextreme.dto.SuccessResponseBody;
 import com.example.visionextreme.security.jwt.JwtUtil;
 import com.example.visionextreme.service.ProjectService;
+import com.example.visionextreme.validator.iface.UploadImageValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,14 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/project")
@@ -27,6 +22,7 @@ public class ProjectController {
 
     private final JwtUtil jwtUtil;
     private final ProjectService projectService;
+    private final UploadImageValidator uploadImageValidator;
 
     @Value("${app.multipart.max-file-count}")
     private int maxMultipartFileCount;
@@ -37,9 +33,10 @@ public class ProjectController {
     @Value("${app.multipart.max-file-size}")
     private int maxFileSizeMb;
 
-    public ProjectController(JwtUtil jwtUtil, ProjectService projectService) {
+    public ProjectController(JwtUtil jwtUtil, ProjectService projectService, UploadImageValidator uploadImageValidator) {
         this.jwtUtil = jwtUtil;
         this.projectService = projectService;
+        this.uploadImageValidator = uploadImageValidator;
     }
 
     @GetMapping("/get-all")
@@ -78,21 +75,20 @@ public class ProjectController {
     }
 
     @PostMapping("/upload-images-chunk/{projectName}")
-    public ResponseEntity<String> uploadImagesChunk(
+    public ResponseEntity<SuccessResponseBody> uploadImagesChunk(
             @RequestHeader("Authorization") String authorizationHeader,
+            @RequestHeader("Chunk-Number") int chunkNumber,
             @PathVariable("projectName") String projectName,
             @RequestParam("images") List<MultipartFile> images) {
-        System.out.println("AAAAAAAAAAAAAAAAAA");
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
-        var notValid = this.findAnyNotValid(images);
-        if (notValid.isPresent()) {
+        if (!this.uploadImageValidator.isValid(images)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "File '" + notValid.get().getOriginalFilename() + "' is not a valid image."
+                    this.uploadImageValidator.getCause()
             );
         }
         try {
-            this.projectService.uploadImageChunk(userName, projectName, images, 0);
+            this.projectService.uploadImageChunk(userName, projectName, images, chunkNumber);
         }
         catch (ProjectService.ProjectDoesntExistException e) {
             throw new ResponseStatusException(
@@ -100,33 +96,6 @@ public class ProjectController {
                     "Project doesnt exist."
             );
         }
-        return ResponseEntity.ok("Ok.");
-    }
-
-    private Optional<MultipartFile> findAnyNotValid(List<MultipartFile> images) {
-        return images.stream()
-                .filter(f -> {
-                    var type = f.getContentType();
-                    return type == null
-                            || !(type.equalsIgnoreCase("image/jpeg") || type.equalsIgnoreCase("image/png"));
-                })
-                .findAny();
-    }
-
-    @PostMapping("/upload-images")
-    public ResponseEntity<SuccessResponseBody> handleFileUpload(@RequestParam("files") List<MultipartFile> files) {
-        for (MultipartFile file : files) {
-            try {
-                Path target = Paths.get("/etc/vision-xtreme/storage/projects/uploads").resolve(file.getOriginalFilename());
-                Files.createDirectories(target.getParent());
-                Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException e) {
-                throw new ResponseStatusException(
-                        HttpStatus.INTERNAL_SERVER_ERROR,
-                        "Unexpected error occurred when uploading file: " + file.getOriginalFilename()
-                );
-            }
-        }
-        return ResponseEntity.ok(new SuccessResponseBody("Files uploaded successfully."));
+        return ResponseEntity.ok(new SuccessResponseBody("Ok."));
     }
 }
