@@ -39,7 +39,6 @@ public class FileSystemUploadImageValidator implements UploadImageValidator {
         // Check for malicious paths
         for (MultipartFile image : images) {
             var path = Paths.get(this.tmpDir).resolve(image.getOriginalFilename()).normalize();
-            System.out.println(path);
             if (!path.startsWith(this.tmpDir)) {
                 this.cause = Optional.of(
                         String.format("Invalid path provided for image '%s'.", image.getOriginalFilename())

@@ -21,7 +21,6 @@ public class FileSystemProjectRepository implements ProjectRepository {
     @Override
     public final boolean projectExists(String userName, String projectName) {
         var projectPath = this.fileSystemUtil.getProjectDir(userName, projectName);
-        System.out.println(projectPath);
         return Files.exists(projectPath);
     }
 
