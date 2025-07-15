@@ -22,9 +22,9 @@ public class FileSystemImageRepository implements ImageRepository {
 
     @Override
     public void saveImages(String userName, String projectName, List<MultipartFile> images) {
-        var projectDir = this.fileSystemUtil.getProjectDir(userName, projectName);
+        var projectImagesDir = this.fileSystemUtil.getProjectImagesDir(userName, projectName);
         for (MultipartFile image : images) {
-            var imagePath = projectDir.resolve(image.getOriginalFilename()).normalize();
+            var imagePath = projectImagesDir.resolve(image.getOriginalFilename()).normalize();
             try {
                 Files.createDirectories(imagePath.getParent());
                 Files.copy(
@@ -42,14 +42,14 @@ public class FileSystemImageRepository implements ImageRepository {
 
     @Override
     public void deleteImages(String userName, String projectName) {
-        var projectDir =  this.fileSystemUtil.getProjectDir(userName, projectName);
+        var projectImagesDir =  this.fileSystemUtil.getProjectImagesDir(userName, projectName);
         try {
-            FileUtils.deleteDirectory(new File(projectDir.toString()));
-            Files.createDirectory(projectDir);
+            FileUtils.deleteDirectory(new File(projectImagesDir.toString()));
+            Files.createDirectory(projectImagesDir);
         }
         catch (IOException e) {
             throw new RuntimeException(
-                    "Error when deleting directory: '" + projectDir + "'. Error message: " + e.getMessage()
+                    "Error when deleting directory: '" + projectImagesDir + "'. Error message: " + e.getMessage()
             );
         }
     }

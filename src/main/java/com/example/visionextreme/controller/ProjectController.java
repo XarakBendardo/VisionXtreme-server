@@ -1,6 +1,7 @@
 package com.example.visionextreme.controller;
 
 import com.example.visionextreme.dto.FileUploadInfo;
+import com.example.visionextreme.dto.Label;
 import com.example.visionextreme.dto.Project;
 import com.example.visionextreme.dto.SuccessResponseBody;
 import com.example.visionextreme.security.jwt.JwtUtil;
@@ -89,6 +90,25 @@ public class ProjectController {
         }
         try {
             this.projectService.uploadImageChunk(userName, projectName, images, chunkNumber);
+        }
+        catch (ProjectService.ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesnt exist."
+            );
+        }
+        return ResponseEntity.ok(new SuccessResponseBody("Ok."));
+    }
+
+    @PutMapping("/update-labels/{projectName}")
+    public ResponseEntity<SuccessResponseBody> updateLabels(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName,
+            @RequestBody Map<String, List<Label>> labels) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        System.out.println(labels.values().stream().toList().get(0));
+        try {
+            this.projectService.updateLabels(userName, projectName, labels);
         }
         catch (ProjectService.ProjectDoesntExistException e) {
             throw new ResponseStatusException(

@@ -15,14 +15,22 @@ public class FileSystemUtil {
     private String usersStorageDir;
 
     public final Path getUserProjectsDir(String userName) {
-        return Paths.get(this.projectsStorageDir + "/" + userName);
+        return Paths.get(this.projectsStorageDir).resolve(userName);
     }
 
     public final Path getProjectDir(String userName, String projectName) {
         return this.getUserProjectsDir(userName).resolve(projectName);
     }
 
+    public final Path getProjectImagesDir(String userName, String projectName) {
+        return this.getProjectDir(userName, projectName).resolve("images");
+    }
+
+    public final Path getProjectLabelsDir(String userName, String projectName) {
+        return this.getProjectDir(userName, projectName).resolve("labels");
+    }
+
     public Path getUserPath(String username) {
-        return Paths.get(this.usersStorageDir + "/" + username);
+        return Paths.get(this.usersStorageDir).resolve(username);
     }
 }

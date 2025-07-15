@@ -1,5 +1,6 @@
 package com.example.visionextreme.repository.impl;
 
+import com.example.visionextreme.dto.Label;
 import com.example.visionextreme.dto.Project;
 import com.example.visionextreme.repository.iface.ProjectRepository;
 import com.example.visionextreme.util.FileSystemUtil;
@@ -8,7 +9,9 @@ import org.springframework.stereotype.Repository;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class FileSystemProjectRepository implements ProjectRepository {
@@ -28,7 +31,8 @@ public class FileSystemProjectRepository implements ProjectRepository {
     public final Project createProject(String userName, String projectName) {
         var path = this.fileSystemUtil.getProjectDir(userName, projectName);
         try {
-            Files.createDirectory(path);
+            Files.createDirectories(path.resolve("images"));
+            Files.createDirectories(path.resolve("labels"));
             return new Project(projectName, userName);
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
@@ -60,5 +64,21 @@ public class FileSystemProjectRepository implements ProjectRepository {
         catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }
+    }
+
+    @Override
+    public void updateLabels(String userName, String projectName, Map<String, List<Label>> labels) {
+        var labelsDir = this.fileSystemUtil.getProjectLabelsDir(userName, projectName);
+        labels.forEach((imgName, imgLabels) -> {
+            var labelFilePath = labelsDir.resolve(imgName + ".txt");
+            var lines = imgLabels.stream()
+                    .map(Label::toString)
+                    .toList();
+            try {
+                Files.write(labelFilePath, lines, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
 }
