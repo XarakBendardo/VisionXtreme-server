@@ -75,6 +75,7 @@ public class FileSystemProjectRepository implements ProjectRepository {
                     .map(Label::toString)
                     .toList();
             try {
+                Files.createDirectories(labelFilePath.getParent());
                 Files.write(labelFilePath, lines, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
             } catch (IOException e) {
                 throw new RuntimeException(e);
