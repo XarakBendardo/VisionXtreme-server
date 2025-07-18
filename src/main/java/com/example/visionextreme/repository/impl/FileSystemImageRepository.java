@@ -2,11 +2,9 @@ package com.example.visionextreme.repository.impl;
 
 import com.example.visionextreme.repository.iface.ImageRepository;
 import com.example.visionextreme.util.FileSystemUtil;
-import org.apache.tomcat.util.http.fileupload.FileUtils;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -42,15 +40,7 @@ public class FileSystemImageRepository implements ImageRepository {
 
     @Override
     public void deleteImages(String userName, String projectName) {
-        var projectImagesDir =  this.fileSystemUtil.getProjectImagesDir(userName, projectName);
-        try {
-            FileUtils.deleteDirectory(new File(projectImagesDir.toString()));
-            Files.createDirectory(projectImagesDir);
-        }
-        catch (IOException e) {
-            throw new RuntimeException(
-                    "Error when deleting directory: '" + projectImagesDir + "'. Error message: " + e.getMessage()
-            );
-        }
+        var projectImagesDir = this.fileSystemUtil.getProjectImagesDir(userName, projectName);
+        this.fileSystemUtil.clearDirectory(projectImagesDir);
     }
 }

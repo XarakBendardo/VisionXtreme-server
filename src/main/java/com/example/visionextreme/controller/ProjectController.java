@@ -115,11 +115,10 @@ public class ProjectController {
     public ResponseEntity<SuccessResponseBody> updateLabels(
             @RequestHeader("Authorization") String authorizationHeader,
             @PathVariable("projectName") String projectName,
-            @RequestBody Map<String, List<Label>> labels) {
+            @RequestBody Map<String, List<Label>> updateLabelsInfo) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
-        System.out.println(labels.values().stream().toList().get(0));
         try {
-            this.projectService.updateLabels(userName, projectName, labels);
+            this.projectService.updateLabels(userName, projectName, updateLabelsInfo);
         }
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(

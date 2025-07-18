@@ -6,6 +6,7 @@ import com.example.visionextreme.exception.project.ProjectAlreadyExistsException
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;
 import com.example.visionextreme.repository.iface.ImageRepository;
+import com.example.visionextreme.repository.iface.LabelRepository;
 import com.example.visionextreme.repository.iface.ProjectRepository;
 import com.example.visionextreme.repository.iface.UserRepository;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,13 @@ import java.util.Map;
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final ImageRepository imageRepository;
+    private final LabelRepository labelRepository;
     private final UserRepository userRepository;
 
-    public ProjectService(ProjectRepository projectRepository, ImageRepository imageRepository, UserRepository userRepository) {
+    public ProjectService(ProjectRepository projectRepository, ImageRepository imageRepository, LabelRepository labelRepository, UserRepository userRepository) {
         this.projectRepository = projectRepository;
         this.imageRepository = imageRepository;
+        this.labelRepository = labelRepository;
         this.userRepository = userRepository;
     }
 
@@ -48,16 +51,18 @@ public class ProjectService {
         throwIfDoesntExist(userName, projectName);
         if (chunkNumber == 0) {
             this.imageRepository.deleteImages(userName, projectName);
+            this.labelRepository.deleteLabels(userName, projectName);
         }
         this.imageRepository.saveImages(userName, projectName, images);
+        this.labelRepository.initLabelsForImages(userName, projectName, images);
     }
 
     public void updateLabels(
             String userName,
             String projectName,
-            Map<String, List<Label>> labels) throws ProjectDoesntExistException {
+            Map<String, List<Label>> updateLabelsInfo) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
-        this.projectRepository.updateLabels(userName, projectName, labels);
+        this.labelRepository.updateLabels(userName, projectName, updateLabelsInfo);
     }
 
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
