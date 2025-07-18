@@ -69,8 +69,8 @@ public class FileSystemProjectRepository implements ProjectRepository {
     @Override
     public void updateLabels(String userName, String projectName, Map<String, List<Label>> labels) {
         var labelsDir = this.fileSystemUtil.getProjectLabelsDir(userName, projectName);
-        labels.forEach((imgName, imgLabels) -> {
-            var labelFilePath = labelsDir.resolve(imgName + ".txt");
+        labels.forEach((imgFileName, imgLabels) -> {
+            var labelFilePath = labelsDir.resolve(this.getLabelFileName(imgFileName));
             var lines = imgLabels.stream()
                     .map(Label::toString)
                     .toList();
@@ -80,5 +80,10 @@ public class FileSystemProjectRepository implements ProjectRepository {
                 throw new RuntimeException(e);
             }
         });
+    }
+
+    private String getLabelFileName(String imgFileName) {
+        int splitIdx = imgFileName.lastIndexOf('.');
+        return imgFileName.substring(0, splitIdx) + ".txt";
     }
 }

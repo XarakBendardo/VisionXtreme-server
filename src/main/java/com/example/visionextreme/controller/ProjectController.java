@@ -4,6 +4,9 @@ import com.example.visionextreme.dto.FileUploadInfo;
 import com.example.visionextreme.dto.Label;
 import com.example.visionextreme.dto.Project;
 import com.example.visionextreme.dto.SuccessResponseBody;
+import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
+import com.example.visionextreme.exception.project.ProjectDoesntExistException;
+import com.example.visionextreme.exception.user.UserDoesntExistException;
 import com.example.visionextreme.security.jwt.JwtUtil;
 import com.example.visionextreme.service.ProjectService;
 import com.example.visionextreme.validator.iface.UploadImageValidator;
@@ -43,7 +46,15 @@ public class ProjectController {
     @GetMapping("/get-all")
     public ResponseEntity<List<String>> getUserProjectList(@RequestHeader("Authorization") String authorizationHeader) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
-        return ResponseEntity.ok(this.projectService.getUserProjectList(userName));
+        try {
+            return ResponseEntity.ok(this.projectService.getUserProjectList(userName));
+        }
+        catch (UserDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    e.getMessage()
+            );
+        }
     }
 
     @PostMapping("/create")
@@ -58,7 +69,7 @@ public class ProjectController {
                     HttpStatus.CREATED
             );
         }
-        catch (ProjectService.ProjectAlreadyExistsException e) {
+        catch (ProjectAlreadyExistsException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
     }
@@ -91,7 +102,7 @@ public class ProjectController {
         try {
             this.projectService.uploadImageChunk(userName, projectName, images, chunkNumber);
         }
-        catch (ProjectService.ProjectDoesntExistException e) {
+        catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Project doesnt exist."
@@ -110,7 +121,7 @@ public class ProjectController {
         try {
             this.projectService.updateLabels(userName, projectName, labels);
         }
-        catch (ProjectService.ProjectDoesntExistException e) {
+        catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Project doesnt exist."

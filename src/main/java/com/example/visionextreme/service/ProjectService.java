@@ -2,8 +2,12 @@ package com.example.visionextreme.service;
 
 import com.example.visionextreme.dto.Label;
 import com.example.visionextreme.dto.Project;
+import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
+import com.example.visionextreme.exception.project.ProjectDoesntExistException;
+import com.example.visionextreme.exception.user.UserDoesntExistException;
 import com.example.visionextreme.repository.iface.ImageRepository;
 import com.example.visionextreme.repository.iface.ProjectRepository;
+import com.example.visionextreme.repository.iface.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,27 +16,20 @@ import java.util.Map;
 
 @Service
 public class ProjectService {
-    public static class ProjectAlreadyExistsException extends Exception {
-        public ProjectAlreadyExistsException(String userName, String projectName) {
-            super("Project '" + projectName + "' already exists for user '" + userName + "'.");
-        }
-    }
-
-    public static class ProjectDoesntExistException extends Exception {
-        public ProjectDoesntExistException(String userName, String projectName) {
-            super("Project '" + projectName + "' does not exists for user '" + userName + "'.");
-        }
-    }
-
     private final ProjectRepository projectRepository;
     private final ImageRepository imageRepository;
+    private final UserRepository userRepository;
 
-    public ProjectService(ProjectRepository projectRepository, ImageRepository imageRepository) {
+    public ProjectService(ProjectRepository projectRepository, ImageRepository imageRepository, UserRepository userRepository) {
         this.projectRepository = projectRepository;
         this.imageRepository = imageRepository;
+        this.userRepository = userRepository;
     }
 
-    public List<String> getUserProjectList(String userName) {
+    public List<String> getUserProjectList(String userName) throws UserDoesntExistException {
+        if (!this.userRepository.userExists(userName)) {
+            throw new UserDoesntExistException(userName);
+        }
         return this.projectRepository.getUserProjectList(userName);
     }
 
