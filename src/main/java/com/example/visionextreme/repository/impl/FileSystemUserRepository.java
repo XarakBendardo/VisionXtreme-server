@@ -16,9 +16,10 @@ public class FileSystemUserRepository implements UserRepository {
     }
 
     @Override
-    public final void createUser(String username) {
+    public final void createUser(String userName) {
         try {
-            Files.createFile(this.fileSystemUtil.getUserPath(username));
+            Files.createFile(this.fileSystemUtil.getUserPath(userName));
+            Files.createDirectory(this.fileSystemUtil.getUserProjectsDir(userName));
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());
         }

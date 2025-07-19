@@ -37,17 +37,6 @@ public class FileSystemProjectRepository implements ProjectRepository {
     }
 
     @Override
-    public void createUserProjectsDir(String userName) {
-        var path = this.fileSystemUtil.getUserProjectsDir(userName);
-        try {
-            Files.createDirectory(path);
-        }
-        catch (IOException e) {
-            throw new RuntimeException(e.getMessage());
-        }
-    }
-
-    @Override
     public List<String> getUserProjectList(String userName) {
         var path = this.fileSystemUtil.getUserProjectsDir(userName);
 
