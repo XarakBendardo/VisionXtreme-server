@@ -1,6 +1,7 @@
 package com.example.visionextreme.repository.impl;
 
 import com.example.visionextreme.dto.domain.Project;
+import com.example.visionextreme.dto.domain.ProjectConfig;
 import com.example.visionextreme.repository.iface.ProjectRepository;
 import com.example.visionextreme.util.FileSystemUtil;
 import org.springframework.stereotype.Repository;
@@ -26,10 +27,14 @@ public class FileSystemProjectRepository implements ProjectRepository {
 
     @Override
     public final Project createProject(String userName, String projectName) {
-        var path = this.fileSystemUtil.getProjectDir(userName, projectName);
+        var projectDir = this.fileSystemUtil.getProjectDir(userName, projectName);
+        var imgDir = projectDir.resolve("images");
+        var configFilePath = projectDir.resolve("config.yaml");
         try {
-            Files.createDirectories(path.resolve("images"));
-            Files.createDirectories(path.resolve("labels"));
+            Files.createDirectories(imgDir);
+            Files.createDirectories(projectDir.resolve("labels"));
+            Files.createFile(configFilePath);
+            this.fileSystemUtil.saveProjectConfig(new ProjectConfig(imgDir.toString()), configFilePath);
             return new Project(projectName, userName);
         } catch (IOException e) {
             throw new RuntimeException(e.getMessage());

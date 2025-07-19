@@ -1,10 +1,19 @@
 package com.example.visionextreme.util;
 
+import com.example.visionextreme.dto.domain.ProjectConfig;
 import org.apache.tomcat.util.http.fileupload.FileUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.Constructor;
+import org.yaml.snakeyaml.introspector.PropertyUtils;
+import org.yaml.snakeyaml.representer.Representer;
 
 import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,5 +57,41 @@ public class FileSystemUtil {
                     "Error when deleting directory: '" + path + "'. Error message: " + e.getMessage()
             );
         }
+    }
+
+    public void saveProjectConfig(ProjectConfig config, Path configFilePath) throws IOException {
+        var yaml = createProjecConfigYaml();
+        try (FileWriter writer = new FileWriter(configFilePath.toString())) {
+            yaml.dump(config, writer);
+        }
+    }
+
+    public ProjectConfig readProjectConfig(Path configFilePath) throws IOException {
+        var yaml = createProjecConfigYaml();
+        try (FileReader reader = new FileReader(configFilePath.toFile())) {
+            return yaml.load(reader);
+        }
+    }
+
+    private Yaml createProjecConfigYaml() {
+        DumperOptions options = new DumperOptions();
+        options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
+        options.setPrettyFlow(true);
+        options.setWidth(10000);
+
+        LoaderOptions loaderOptions = new LoaderOptions();
+
+        PropertyUtils propertyUtils = new PropertyUtils();
+        propertyUtils.setAllowReadOnlyProperties(true);
+        propertyUtils.setSkipMissingProperties(true);
+
+        Representer representer = new Representer(options);
+        representer.setPropertyUtils(propertyUtils);
+        representer.addClassTag(ProjectConfig.class, org.yaml.snakeyaml.nodes.Tag.MAP);
+
+        Constructor constructor = new Constructor(ProjectConfig.class, loaderOptions);
+        constructor.setPropertyUtils(propertyUtils);
+
+        return new Yaml(constructor, representer, options, loaderOptions);
     }
 }
