@@ -65,6 +65,15 @@ public class ProjectService {
         this.labelRepository.updateLabels(userName, projectName, updateLabelsInfo);
     }
 
+    public void updateProjectLabels(
+            String userName,
+            String projectName,
+            List<String> labels
+    ) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        this.labelRepository.updateProjectLabels(userName, projectName, labels);
+    }
+
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
         if (!this.projectRepository.projectExists(userName, projectName)) {
             throw new ProjectDoesntExistException(userName, projectName);

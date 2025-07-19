@@ -29,15 +29,13 @@ public class FileSystemProjectRepository implements ProjectRepository {
     public final Project createProject(String userName, String projectName) {
         var projectDir = this.fileSystemUtil.getProjectDir(userName, projectName);
         var imgDir = projectDir.resolve("images");
-        var configFilePath = projectDir.resolve("config.yaml");
         try {
             Files.createDirectories(imgDir);
             Files.createDirectories(projectDir.resolve("labels"));
-            Files.createFile(configFilePath);
-            this.fileSystemUtil.saveProjectConfig(new ProjectConfig(imgDir.toString()), configFilePath);
+            this.fileSystemUtil.saveProjectConfig(new ProjectConfig(imgDir.toString()), userName, projectName);
             return new Project(projectName, userName);
         } catch (IOException e) {
-            throw new RuntimeException(e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 
@@ -53,7 +51,7 @@ public class FileSystemProjectRepository implements ProjectRepository {
                     .toList();
         }
         catch (IOException e) {
-            throw new RuntimeException(e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 }

@@ -43,6 +43,10 @@ public class FileSystemUtil {
         return this.getProjectDir(userName, projectName).resolve("labels");
     }
 
+    public final Path getProjectConfigFilePath(String userName, String projectName) {
+        return this.getProjectDir(userName, projectName).resolve("config.yaml");
+    }
+
     public Path getUserPath(String username) {
         return Paths.get(this.usersStorageDir).resolve(username);
     }
@@ -59,15 +63,17 @@ public class FileSystemUtil {
         }
     }
 
-    public void saveProjectConfig(ProjectConfig config, Path configFilePath) throws IOException {
+    public void saveProjectConfig(ProjectConfig config, String userName, String projectName) throws IOException {
         var yaml = createProjecConfigYaml();
+        var configFilePath = this.getProjectConfigFilePath(userName, projectName);
         try (FileWriter writer = new FileWriter(configFilePath.toString())) {
             yaml.dump(config, writer);
         }
     }
 
-    public ProjectConfig readProjectConfig(Path configFilePath) throws IOException {
+    public ProjectConfig readProjectConfig(String userName, String projectName) throws IOException {
         var yaml = createProjecConfigYaml();
+        var configFilePath = this.getProjectConfigFilePath(userName, projectName);
         try (FileReader reader = new FileReader(configFilePath.toFile())) {
             return yaml.load(reader);
         }

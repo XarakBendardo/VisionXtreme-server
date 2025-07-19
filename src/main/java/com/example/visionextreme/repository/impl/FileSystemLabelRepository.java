@@ -11,6 +11,8 @@ import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Repository
 public class FileSystemLabelRepository implements LabelRepository {
@@ -56,6 +58,20 @@ public class FileSystemLabelRepository implements LabelRepository {
     public void deleteLabels(String userName, String projectName) {
         var projectLabelsDir = this.fileSystemUtil.getProjectLabelsDir(userName, projectName);
         this.fileSystemUtil.clearDirectory(projectLabelsDir);
+    }
+
+    @Override
+    public void updateProjectLabels(String username, String projectName, List<String> labels) {
+        var labelsMap = labels.stream()
+                .collect(Collectors.toMap(labels::indexOf, label -> label));
+        try {
+            var config = this.fileSystemUtil.readProjectConfig(username, projectName);
+            config.setClasses(labelsMap);
+            this.fileSystemUtil.saveProjectConfig(config, username, projectName);
+        }
+        catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private String getLabelFileName(String imgFileName) {

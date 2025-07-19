@@ -128,4 +128,22 @@ public class ProjectController {
         }
         return ResponseEntity.ok(new SuccessResponseBody("Ok."));
     }
+
+    @PutMapping("/update-project-labels/{projectName}")
+    public ResponseEntity<SuccessResponseBody> updateProjectLabels(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName,
+            @RequestBody List<String> labels) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            this.projectService.updateProjectLabels(userName, projectName, labels);
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesnt exist."
+            );
+        }
+        return ResponseEntity.ok(new SuccessResponseBody("Ok."));
+    }
 }
