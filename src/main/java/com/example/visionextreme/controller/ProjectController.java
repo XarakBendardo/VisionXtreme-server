@@ -1,7 +1,7 @@
 package com.example.visionextreme.controller;
 
 import com.example.visionextreme.dto.network.FileUploadInfoResponse;
-import com.example.visionextreme.dto.domain.Label;
+import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.SuccessResponseBody;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
@@ -111,14 +111,14 @@ public class ProjectController {
         return ResponseEntity.ok(new SuccessResponseBody("Ok."));
     }
 
-    @PutMapping("/update-labels/{projectName}")
-    public ResponseEntity<SuccessResponseBody> updateLabels(
+    @PutMapping("/update-annotations/{projectName}")
+    public ResponseEntity<SuccessResponseBody> updateAnnotations(
             @RequestHeader("Authorization") String authorizationHeader,
             @PathVariable("projectName") String projectName,
-            @RequestBody Map<String, List<Label>> updateLabelsInfo) {
+            @RequestBody Map<String, List<Annotation>> updateAnnotationsInfo) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
         try {
-            this.projectService.updateLabels(userName, projectName, updateLabelsInfo);
+            this.projectService.updateAnnotations(userName, projectName, updateAnnotationsInfo);
         }
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
@@ -129,14 +129,14 @@ public class ProjectController {
         return ResponseEntity.ok(new SuccessResponseBody("Ok."));
     }
 
-    @PutMapping("/update-project-labels/{projectName}")
-    public ResponseEntity<SuccessResponseBody> updateProjectLabels(
+    @PutMapping("/update-labels/{projectName}")
+    public ResponseEntity<SuccessResponseBody> updateLabels(
             @RequestHeader("Authorization") String authorizationHeader,
             @PathVariable("projectName") String projectName,
             @RequestBody List<String> labels) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
         try {
-            this.projectService.updateProjectLabels(userName, projectName, labels);
+            this.projectService.updateLabels(userName, projectName, labels);
         }
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(

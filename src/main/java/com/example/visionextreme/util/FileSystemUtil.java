@@ -39,7 +39,7 @@ public class FileSystemUtil {
         return this.getProjectDir(userName, projectName).resolve("images");
     }
 
-    public final Path getProjectLabelsDir(String userName, String projectName) {
+    public final Path getProjectAnnotationsDir(String userName, String projectName) {
         return this.getProjectDir(userName, projectName).resolve("labels");
     }
 
