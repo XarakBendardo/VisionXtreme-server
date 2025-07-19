@@ -1,4 +1,4 @@
-package com.example.visionextreme.dto;
+package com.example.visionextreme.dto.domain;
 
 public record Label(int classIdx, double xCenter, double yCenter, double width, double height) {
     @Override

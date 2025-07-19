@@ -1,7 +1,7 @@
 package com.example.visionextreme.service;
 
-import com.example.visionextreme.dto.Label;
-import com.example.visionextreme.dto.Project;
+import com.example.visionextreme.dto.domain.Label;
+import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;

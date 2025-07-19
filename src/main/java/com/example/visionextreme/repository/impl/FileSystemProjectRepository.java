@@ -1,6 +1,6 @@
 package com.example.visionextreme.repository.impl;
 
-import com.example.visionextreme.dto.Project;
+import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.repository.iface.ProjectRepository;
 import com.example.visionextreme.util.FileSystemUtil;
 import org.springframework.stereotype.Repository;

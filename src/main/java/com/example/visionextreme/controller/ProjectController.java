@@ -1,9 +1,9 @@
 package com.example.visionextreme.controller;
 
-import com.example.visionextreme.dto.FileUploadInfo;
-import com.example.visionextreme.dto.Label;
-import com.example.visionextreme.dto.Project;
-import com.example.visionextreme.dto.SuccessResponseBody;
+import com.example.visionextreme.dto.network.FileUploadInfoResponse;
+import com.example.visionextreme.dto.domain.Label;
+import com.example.visionextreme.dto.domain.Project;
+import com.example.visionextreme.dto.network.SuccessResponseBody;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;
@@ -75,10 +75,10 @@ public class ProjectController {
     }
 
     @GetMapping("/file-upload-info")
-    public ResponseEntity<FileUploadInfo> getFileUploadInfo() {
+    public ResponseEntity<FileUploadInfoResponse> getFileUploadInfo() {
         int megabytes2bytes = 1048576;
         return ResponseEntity.ok(
-                new FileUploadInfo(
+                new FileUploadInfoResponse(
                         this.maxMultipartFileCount,
                         this.maxRequestBodySizeMb * megabytes2bytes,
                         this.maxFileSizeMb * megabytes2bytes

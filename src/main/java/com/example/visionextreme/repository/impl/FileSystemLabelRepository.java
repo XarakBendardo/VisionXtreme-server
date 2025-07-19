@@ -1,6 +1,6 @@
 package com.example.visionextreme.repository.impl;
 
-import com.example.visionextreme.dto.Label;
+import com.example.visionextreme.dto.domain.Label;
 import com.example.visionextreme.repository.iface.LabelRepository;
 import com.example.visionextreme.util.FileSystemUtil;
 import org.springframework.stereotype.Repository;

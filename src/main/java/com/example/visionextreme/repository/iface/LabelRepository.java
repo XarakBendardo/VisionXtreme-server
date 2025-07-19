@@ -1,6 +1,6 @@
 package com.example.visionextreme.repository.iface;
 
-import com.example.visionextreme.dto.Label;
+import com.example.visionextreme.dto.domain.Label;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

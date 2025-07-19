@@ -1,6 +1,6 @@
 package com.example.visionextreme.repository.iface;
 
-import com.example.visionextreme.dto.Project;
+import com.example.visionextreme.dto.domain.Project;
 
 import java.util.List;
 

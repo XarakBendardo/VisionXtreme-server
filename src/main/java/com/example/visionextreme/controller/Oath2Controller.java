@@ -1,7 +1,7 @@
 package com.example.visionextreme.controller;
 
-import com.example.visionextreme.dto.CodeExchangeRequest;
-import com.example.visionextreme.dto.CodeExchangeResponse;
+import com.example.visionextreme.dto.network.CodeExchangeRequest;
+import com.example.visionextreme.dto.network.CodeExchangeResponse;
 import com.example.visionextreme.security.jwt.JwtUtil;
 import com.example.visionextreme.service.Oauth2Service;
 import com.example.visionextreme.service.UserService;
