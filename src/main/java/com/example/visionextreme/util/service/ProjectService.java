@@ -1,4 +1,4 @@
-package com.example.visionextreme.service;
+package com.example.visionextreme.util.service;
 
 import com.example.visionextreme.dto.domain.Label;
 import com.example.visionextreme.dto.domain.Project;

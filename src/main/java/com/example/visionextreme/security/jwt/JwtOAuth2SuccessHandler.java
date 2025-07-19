@@ -1,6 +1,6 @@
 package com.example.visionextreme.security.jwt;
 
-import com.example.visionextreme.service.Oauth2Service;
+import com.example.visionextreme.util.service.Oauth2Service;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
