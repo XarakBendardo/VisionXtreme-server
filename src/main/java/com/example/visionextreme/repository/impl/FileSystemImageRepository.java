@@ -75,4 +75,24 @@ public class FileSystemImageRepository implements ImageRepository {
             throw new RuntimeException("Error when reading image name cache file: " + e.getMessage());
         }
     }
+
+    @Override
+    public boolean imgExist(String userName, String projectName, String imageName) {
+        Path imgDir = this.fileSystemUtil.getProjectImagesDir(userName, projectName);
+        Path imgPath = imgDir
+                .resolve(imageName)
+                .normalize()
+                .toAbsolutePath();
+        return imgPath.startsWith(imgDir) && Files.exists(imgDir.resolve(imageName));
+    }
+
+    @Override
+    public byte[] getImage(String userName, String projectName, String imageName) {
+        Path imgPath = this.fileSystemUtil.getProjectImagesDir(userName, projectName).resolve(imageName);
+        try {
+            return Files.readAllBytes(imgPath);
+        } catch (IOException e) {
+            throw new RuntimeException("Error occurred when reading image date: " + e.getMessage());
+        }
+    }
 }

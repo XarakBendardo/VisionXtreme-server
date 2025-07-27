@@ -2,6 +2,7 @@ package com.example.visionextreme.service;
 
 import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
+import com.example.visionextreme.exception.image.ImageDoesntExistException;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;
@@ -81,6 +82,17 @@ public class ProjectService {
     public List<String> getImageNameList(String userName, String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
         return this.imageRepository.getImageNameList(userName, projectName);
+    }
+
+    public byte[] getImage(
+            String userName,
+            String projectName,
+            String imageName) throws ProjectDoesntExistException, ImageDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        if (!this.imageRepository.imgExist(userName, projectName, imageName)) {
+            throw new ImageDoesntExistException(userName, projectName, imageName);
+        }
+        return this.imageRepository.getImage(userName, projectName, imageName);
     }
 
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {

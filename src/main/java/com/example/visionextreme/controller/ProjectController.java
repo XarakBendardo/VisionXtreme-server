@@ -4,6 +4,7 @@ import com.example.visionextreme.dto.network.FileUploadInfoResponse;
 import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.SuccessResponseBody;
+import com.example.visionextreme.exception.image.ImageDoesntExistException;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;
@@ -105,7 +106,7 @@ public class ProjectController {
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "Project doesnt exist."
+                    "Project doesn't exist."
             );
         }
         return ResponseEntity.ok(new SuccessResponseBody("Ok."));
@@ -123,7 +124,7 @@ public class ProjectController {
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "Project doesnt exist."
+                    "Project doesn't exist."
             );
         }
         return ResponseEntity.ok(new SuccessResponseBody("Ok."));
@@ -158,7 +159,31 @@ public class ProjectController {
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "Project doesnt exist."
+                    "Project doesn't exist."
+            );
+        }
+    }
+
+    @GetMapping("get-image/{projectName}")
+    public ResponseEntity<byte[]> getImage(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName,
+            @RequestParam("imageName") String imageName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            return ResponseEntity.ok(
+                    this.projectService.getImage(userName, projectName, imageName)
+            );
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        } catch (ImageDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Requested image doesn't exist."
             );
         }
     }
