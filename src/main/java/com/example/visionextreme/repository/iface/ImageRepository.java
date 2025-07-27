@@ -7,4 +7,6 @@ import java.util.List;
 public interface ImageRepository {
     void saveImages(String userName, String projectName, List<MultipartFile> images);
     void deleteImages(String userName, String projectName);
+
+    List<String> getImageNameList(String userName, String projectName);
 }

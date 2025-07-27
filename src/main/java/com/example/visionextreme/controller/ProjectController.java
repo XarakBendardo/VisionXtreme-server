@@ -146,4 +146,20 @@ public class ProjectController {
         }
         return ResponseEntity.ok(new SuccessResponseBody("Ok."));
     }
+
+    @GetMapping("/get-image-name-list/{projectName}")
+    public List<String> getImageNameList(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            return this.projectService.getImageNameList(userName, projectName);
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesnt exist."
+            );
+        }
+    }
 }

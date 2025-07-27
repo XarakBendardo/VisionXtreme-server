@@ -47,6 +47,10 @@ public class FileSystemUtil {
         return this.getProjectDir(userName, projectName).resolve("config.yaml");
     }
 
+    public final Path getProjectImageNameCacheFile(String userName, String projectName) {
+        return this.getProjectDir(userName, projectName).resolve("imgNames.txt");
+    }
+
     public Path getUserPath(String username) {
         return Paths.get(this.usersStorageDir).resolve(username);
     }

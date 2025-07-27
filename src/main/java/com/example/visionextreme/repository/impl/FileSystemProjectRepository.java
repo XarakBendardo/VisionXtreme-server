@@ -33,6 +33,7 @@ public class FileSystemProjectRepository implements ProjectRepository {
             Files.createDirectories(imgDir);
             Files.createDirectories(projectDir.resolve("labels"));
             this.fileSystemUtil.saveProjectConfig(new ProjectConfig(imgDir.toString()), userName, projectName);
+            Files.createFile(this.fileSystemUtil.getProjectImageNameCacheFile(userName, projectName));
             return new Project(projectName, userName);
         } catch (IOException e) {
             throw new RuntimeException(e);

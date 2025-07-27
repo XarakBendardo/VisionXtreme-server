@@ -78,6 +78,11 @@ public class ProjectService {
         this.annotationRepository.updateLabels(userName, projectName, labels);
     }
 
+    public List<String> getImageNameList(String userName, String projectName) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        return this.imageRepository.getImageNameList(userName, projectName);
+    }
+
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
         if (!this.projectRepository.projectExists(userName, projectName)) {
             throw new ProjectDoesntExistException(userName, projectName);
