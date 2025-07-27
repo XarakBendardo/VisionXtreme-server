@@ -8,7 +8,7 @@ import com.example.visionextreme.exception.project.ProjectAlreadyExistsException
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;
 import com.example.visionextreme.security.jwt.JwtUtil;
-import com.example.visionextreme.util.service.ProjectService;
+import com.example.visionextreme.service.ProjectService;
 import com.example.visionextreme.validator.iface.UploadImageValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;

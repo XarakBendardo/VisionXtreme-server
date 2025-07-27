@@ -1,4 +1,4 @@
-package com.example.visionextreme.util.service;
+package com.example.visionextreme.service;
 
 import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
