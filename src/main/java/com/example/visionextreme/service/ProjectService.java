@@ -3,6 +3,7 @@ package com.example.visionextreme.service;
 import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
+import com.example.visionextreme.exception.project.InvalidProjectNameException;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;
@@ -41,7 +42,12 @@ public class ProjectService {
         return this.projectRepository.getUserProjectList(userName);
     }
 
-    public Project createProject(String userName, String projectName) throws ProjectAlreadyExistsException {
+    public Project createProject(
+            String userName,
+            String projectName) throws ProjectAlreadyExistsException, InvalidProjectNameException {
+        if (projectName == null || projectName.isEmpty()) {
+            throw new InvalidProjectNameException(projectName);
+        }
         if (this.projectRepository.projectExists(userName, projectName)) {
             throw new ProjectAlreadyExistsException(userName, projectName);
         }
