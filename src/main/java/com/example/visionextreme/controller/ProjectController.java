@@ -191,4 +191,20 @@ public class ProjectController {
             );
         }
     }
+
+    @GetMapping("/get-project-labels/{projectName}")
+    public List<String> getProjectLabels(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            return this.projectService.getProjectLabels(userName, projectName);
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        }
+    }
 }

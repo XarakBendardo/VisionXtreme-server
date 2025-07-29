@@ -11,4 +11,5 @@ public interface AnnotationRepository {
     void updateAnnotations(String userName, String projectName, Map<String, List<Annotation>> updateAnnotationsInfo);
     void deleteAnnotations(String userName, String projectName);
     void updateLabels(String username, String projectName, List<String> labels);
+    List<String> getProjectLabels(String username, String projectName);
 }

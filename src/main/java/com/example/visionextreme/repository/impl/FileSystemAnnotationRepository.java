@@ -73,6 +73,20 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
         }
     }
 
+    @Override
+    public List<String> getProjectLabels(String username, String projectName) {
+        try {
+            return this.fileSystemUtil
+                    .readProjectConfig(username, projectName)
+                    .getClasses()
+                    .values().stream()
+                    .toList();
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error when reading project config: " + e.getMessage());
+        }
+    }
+
     private String getAnnotationFileName(String imgFileName) {
         int splitIdx = imgFileName.lastIndexOf('.');
         return imgFileName.substring(0, splitIdx) + ".txt";
