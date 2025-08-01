@@ -192,6 +192,29 @@ public class ProjectController {
         }
     }
 
+    @GetMapping("/get-image-annotations/{projectName}")
+    public List<Annotation> getImageAnnotations(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName,
+            @RequestParam("imageName") String imageName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            return this.projectService.getImageAnnotations(userName, projectName, imageName);
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        }
+        catch (ImageDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    String.format("Image '%s' doesn't exist.", imageName)
+            );
+        }
+    }
+
     @GetMapping("/get-project-labels/{projectName}")
     public List<String> getProjectLabels(
             @RequestHeader("Authorization") String authorizationHeader,

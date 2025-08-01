@@ -10,6 +10,7 @@ public interface AnnotationRepository {
     void initAnnotationsForImages(String userName, String projectName, List<MultipartFile> images);
     void updateAnnotations(String userName, String projectName, Map<String, List<Annotation>> updateAnnotationsInfo);
     void deleteAnnotations(String userName, String projectName);
-    void updateLabels(String username, String projectName, List<String> labels);
-    List<String> getProjectLabels(String username, String projectName);
+    void updateLabels(String userName, String projectName, List<String> labels);
+    List<String> getProjectLabels(String userName, String projectName);
+    List<Annotation> getImageAnnotations(String userName, String projectName, String imageName);
 }

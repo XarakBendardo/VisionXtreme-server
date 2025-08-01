@@ -87,6 +87,11 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
         }
     }
 
+    @Override
+    public List<Annotation> getImageAnnotations(String userName, String projectName, String imageName) {
+        return this.fileSystemUtil.readImageAnnotations(userName, projectName, this.getAnnotationFileName(imageName));
+    }
+
     private String getAnnotationFileName(String imgFileName) {
         int splitIdx = imgFileName.lastIndexOf('.');
         return imgFileName.substring(0, splitIdx) + ".txt";

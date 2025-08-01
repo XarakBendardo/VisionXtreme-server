@@ -1,5 +1,6 @@
 package com.example.visionextreme.util;
 
+import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.ProjectConfig;
 import org.apache.tomcat.util.http.fileupload.FileUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,9 +16,12 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
+import java.util.Objects;
 
 @Component
 public class FileSystemUtil {
@@ -83,6 +87,20 @@ public class FileSystemUtil {
         }
     }
 
+    public List<Annotation> readImageAnnotations(String userName, String projectName, String annotationFileName) {
+        Path labelsFilePath = this.getProjectAnnotationsDir(userName, projectName).resolve(annotationFileName);
+        try {
+            return Files.readAllLines(labelsFilePath, StandardCharsets.UTF_8)
+                    .stream()
+                    .map(this::parseAnnotation)
+                    .filter(Objects::nonNull)
+                    .toList();
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error occurred when reading image labels file: " + e.getMessage());
+        }
+    }
+
     private Yaml createProjecConfigYaml() {
         DumperOptions options = new DumperOptions();
         options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
@@ -103,5 +121,20 @@ public class FileSystemUtil {
         constructor.setPropertyUtils(propertyUtils);
 
         return new Yaml(constructor, representer, options, loaderOptions);
+    }
+
+    private Annotation parseAnnotation(String annotationStr) {
+        String[] parts = annotationStr.split(" ");
+        try {
+            int classIdx = Integer.parseInt(parts[0]);
+            double xCenter = Double.parseDouble(parts[1]);
+            double yCenter = Double.parseDouble(parts[2]);
+            double width = Double.parseDouble(parts[3]);
+            double height = Double.parseDouble(parts[4]);
+            return new Annotation(classIdx, xCenter, yCenter, width, height);
+        }
+        catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
+            return null;
+        }
     }
 }

@@ -101,6 +101,17 @@ public class ProjectService {
         return this.imageRepository.getImage(userName, projectName, imageName);
     }
 
+    public List<Annotation> getImageAnnotations(
+            String userName,
+            String projectName,
+            String imageName) throws ProjectDoesntExistException, ImageDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        if (!this.imageRepository.imgExist(userName, projectName, imageName)) {
+            throw new ImageDoesntExistException(userName, projectName, imageName);
+        }
+        return this.annotationRepository.getImageAnnotations(userName, projectName, imageName);
+    }
+
     public List<String> getProjectLabels(String userName, String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
         return this.annotationRepository.getProjectLabels(userName, projectName);
