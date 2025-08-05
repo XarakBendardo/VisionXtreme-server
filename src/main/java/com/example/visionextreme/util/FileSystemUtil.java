@@ -65,7 +65,7 @@ public class FileSystemUtil {
     }
 
     public void saveProjectConfig(ProjectConfig config, String userName, String projectName) {
-        var configFilePath = this.getProjectConfigFilePath(userName, projectName);
+        Path configFilePath = this.getProjectConfigFilePath(userName, projectName);
         List<String> lines = new ArrayList<>();
         lines.add(String.format("train: %s", config.getTrainImagesPath()));
         lines.add("classes:");
