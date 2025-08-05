@@ -29,9 +29,9 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
     @Override
     public void initAnnotationsForImages(String userName, String projectName, List<MultipartFile> images) {
         var annotationsDir = this.fileSystemUtil.getProjectAnnotationsDir(userName, projectName);
-        for (var img : images) {
-            var annotationFileName = this.getAnnotationFileName(img.getOriginalFilename());
-            var annotationFilePath = annotationsDir.resolve(annotationFileName).normalize();
+        for (MultipartFile img : images) {
+            String annotationFileName = this.getAnnotationFileName(img.getOriginalFilename());
+            Path annotationFilePath = annotationsDir.resolve(annotationFileName).normalize();
             try {
                 Files.createDirectories(annotationFilePath.getParent());
                 Files.createFile(annotationFilePath);
@@ -44,10 +44,10 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
 
     @Override
     public void updateAnnotations(String userName, String projectName, Map<String, List<Annotation>> updateAnnotationsInfo) {
-        var annotationsDir = this.fileSystemUtil.getProjectAnnotationsDir(userName, projectName);
+        Path annotationsDir = this.fileSystemUtil.getProjectAnnotationsDir(userName, projectName);
         updateAnnotationsInfo.forEach((imgFileName, imgAnnotations) -> {
-            var annotationFilePath = annotationsDir.resolve(this.getAnnotationFileName(imgFileName));
-            var lines = imgAnnotations.stream()
+            Path annotationFilePath = annotationsDir.resolve(this.getAnnotationFileName(imgFileName));
+            List<String> lines = imgAnnotations.stream()
                     .map(Annotation::toString)
                     .toList();
             try {
@@ -60,55 +60,26 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
 
     @Override
     public void deleteAnnotations(String userName, String projectName) {
-        var projectAnnotationDir = this.fileSystemUtil.getProjectAnnotationsDir(userName, projectName);
+        Path projectAnnotationDir = this.fileSystemUtil.getProjectAnnotationsDir(userName, projectName);
         this.fileSystemUtil.clearDirectory(projectAnnotationDir);
     }
 
     @Override
     public void updateLabels(String username, String projectName, LabelsUpdateInfo updateLabelsInfo) {
-        try {
-            ProjectConfig config = this.fileSystemUtil.readProjectConfig(username, projectName);
-            List<String> oldLabels = config.getClasses();
-            List<String> newLabels = this.getNewLabels(oldLabels, updateLabelsInfo);
-            List<Path> annotationFileNames = this.getAllAnnotationFilePaths(username, projectName);
-            annotationFileNames.forEach(path -> {
-                try {
-                    List<String> oldLines = Files.readAllLines(path, StandardCharsets.UTF_8);
-                    List<String> newLines = oldLines.stream()
-                            .map(this.fileSystemUtil::parseAnnotation)
-                            .filter(annotation -> newLabels.contains(oldLabels.get(annotation.classIdx())))
-                            .map(annotation -> new Annotation(
-                                    newLabels.indexOf(oldLabels.get(annotation.classIdx())),
-                                    annotation.xCenter(),
-                                    annotation.yCenter(),
-                                    annotation.width(),
-                                    annotation.height()
-                                ).toString())
-                            .toList();
-                    Files.write(path, newLines, StandardCharsets.UTF_8, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
-                }
-                catch (IOException e) {
-                    throw new RuntimeException("Error when reading annotation file: " + e.getMessage());
-                }
-            });
-            config.setClasses(newLabels);
-            this.fileSystemUtil.saveProjectConfig(config, username, projectName);
-        }
-        catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        ProjectConfig config = this.fileSystemUtil.readProjectConfig(username, projectName);
+        List<String> oldLabels = config.getClasses();
+        List<String> newLabels = this.getNewLabels(oldLabels, updateLabelsInfo);
+        List<Path> annotationFilePaths = this.getAllAnnotationFilePaths(username, projectName);
+        annotationFilePaths.forEach(filePath -> this.updateAnnotationInFile(filePath, newLabels, oldLabels));
+        config.setClasses(newLabels);
+        this.fileSystemUtil.saveProjectConfig(config, username, projectName);
     }
 
     @Override
     public List<String> getProjectLabels(String username, String projectName) {
-        try {
-            return this.fileSystemUtil
-                    .readProjectConfig(username, projectName)
-                    .getClasses();
-        }
-        catch (IOException e) {
-            throw new RuntimeException("Error when reading project config: " + e.getMessage());
-        }
+        return this.fileSystemUtil
+                .readProjectConfig(username, projectName)
+                .getClasses();
     }
 
     @Override
@@ -155,5 +126,32 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
         List<String> newLabelsList = new ArrayList<>(newLabelsStream.toList());
         newLabelsList.addAll(updateLabelsInfo.newLabels());
         return newLabelsList;
+    }
+
+    private void updateAnnotationInFile(Path filePath, List<String> newLabels, List<String> oldLabels) {
+        try {
+            List<String> oldLines = Files.readAllLines(filePath, StandardCharsets.UTF_8);
+            List<String> newLines = oldLines.stream()
+                    .map(this.fileSystemUtil::parseAnnotation)
+                    .filter(annotation -> newLabels.contains(oldLabels.get(annotation.classIdx())))
+                    .map(annotation -> new Annotation(
+                            newLabels.indexOf(oldLabels.get(annotation.classIdx())),
+                            annotation.xCenter(),
+                            annotation.yCenter(),
+                            annotation.width(),
+                            annotation.height()
+                    ).toString())
+                    .toList();
+            Files.write(
+                    filePath,
+                    newLines,
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.WRITE,
+                    StandardOpenOption.TRUNCATE_EXISTING
+            );
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error when reading annotation file: " + e.getMessage());
+        }
     }
 }

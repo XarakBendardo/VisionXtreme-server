@@ -185,7 +185,8 @@ public class ProjectController {
                     HttpStatus.NOT_FOUND,
                     "Project doesn't exist."
             );
-        } catch (ImageDoesntExistException e) {
+        }
+        catch (ImageDoesntExistException e) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Requested image doesn't exist."

@@ -64,7 +64,7 @@ public class FileSystemUtil {
         }
     }
 
-    public void saveProjectConfig(ProjectConfig config, String userName, String projectName) throws IOException {
+    public void saveProjectConfig(ProjectConfig config, String userName, String projectName) {
         var configFilePath = this.getProjectConfigFilePath(userName, projectName);
         List<String> lines = new ArrayList<>();
         lines.add(String.format("train: %s", config.getTrainImagesPath()));
@@ -72,18 +72,29 @@ public class FileSystemUtil {
         for (int i = 0; i < config.getClasses().size(); ++i) {
             lines.add(String.format("  %d: %s", i, config.getClasses().get(i)));
         }
-        Files.write(
-                configFilePath,
-                lines,
-                StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE,
-                StandardOpenOption.TRUNCATE_EXISTING
-        );
+        try {
+            Files.write(
+                    configFilePath,
+                    lines,
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING
+            );
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error occurred when saving config file: " + e.getMessage());
+        }
     }
 
-    public ProjectConfig readProjectConfig(String userName, String projectName) throws IOException {
+    public ProjectConfig readProjectConfig(String userName, String projectName) {
         Path configFilePath = this.getProjectConfigFilePath(userName, projectName);
-        List<String> lines = Files.readAllLines(configFilePath);
+        List<String> lines;
+        try {
+            lines = Files.readAllLines(configFilePath, StandardCharsets.UTF_8);
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error occurred when reading config file: " + e.getMessage());
+        }
         String trainImagesPath = lines.get(0).substring("train: ".length() - 1);
         List<String> labelNames = new ArrayList<>();
         int classMapBeginIndex = lines.stream()
