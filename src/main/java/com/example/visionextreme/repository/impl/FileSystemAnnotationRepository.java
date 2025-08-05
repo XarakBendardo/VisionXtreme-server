@@ -1,17 +1,22 @@
 package com.example.visionextreme.repository.impl;
 
 import com.example.visionextreme.dto.domain.Annotation;
+import com.example.visionextreme.dto.domain.ProjectConfig;
+import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.repository.iface.AnnotationRepository;
 import com.example.visionextreme.util.FileSystemUtil;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Repository
 public class FileSystemAnnotationRepository implements AnnotationRepository {
@@ -60,12 +65,33 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
     }
 
     @Override
-    public void updateLabels(String username, String projectName, List<String> labels) {
-        var labelsMap = labels.stream()
-                .collect(Collectors.toMap(labels::indexOf, label -> label));
+    public void updateLabels(String username, String projectName, LabelsUpdateInfo updateLabelsInfo) {
         try {
-            var config = this.fileSystemUtil.readProjectConfig(username, projectName);
-            config.setClasses(labelsMap);
+            ProjectConfig config = this.fileSystemUtil.readProjectConfig(username, projectName);
+            List<String> oldLabels = config.getClasses();
+            List<String> newLabels = this.getNewLabels(oldLabels, updateLabelsInfo);
+            List<Path> annotationFileNames = this.getAllAnnotationFilePaths(username, projectName);
+            annotationFileNames.forEach(path -> {
+                try {
+                    List<String> oldLines = Files.readAllLines(path, StandardCharsets.UTF_8);
+                    List<String> newLines = oldLines.stream()
+                            .map(this.fileSystemUtil::parseAnnotation)
+                            .filter(annotation -> newLabels.contains(oldLabels.get(annotation.classIdx())))
+                            .map(annotation -> new Annotation(
+                                    newLabels.indexOf(oldLabels.get(annotation.classIdx())),
+                                    annotation.xCenter(),
+                                    annotation.yCenter(),
+                                    annotation.width(),
+                                    annotation.height()
+                                ).toString())
+                            .toList();
+                    Files.write(path, newLines, StandardCharsets.UTF_8, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING);
+                }
+                catch (IOException e) {
+                    throw new RuntimeException("Error when reading annotation file: " + e.getMessage());
+                }
+            });
+            config.setClasses(newLabels);
             this.fileSystemUtil.saveProjectConfig(config, username, projectName);
         }
         catch (IOException e) {
@@ -78,9 +104,7 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
         try {
             return this.fileSystemUtil
                     .readProjectConfig(username, projectName)
-                    .getClasses()
-                    .values().stream()
-                    .toList();
+                    .getClasses();
         }
         catch (IOException e) {
             throw new RuntimeException("Error when reading project config: " + e.getMessage());
@@ -95,5 +119,41 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
     private String getAnnotationFileName(String imgFileName) {
         int splitIdx = imgFileName.lastIndexOf('.');
         return imgFileName.substring(0, splitIdx) + ".txt";
+    }
+
+    private List<Path> getAllAnnotationFilePaths(String userName, String projectName) {
+        Path annotationFile = this.fileSystemUtil.getProjectImageNameCacheFile(userName, projectName);
+        try {
+            return Files.readAllLines(annotationFile, StandardCharsets.UTF_8).stream()
+                    .map(this::getAnnotationFileName)
+                    .map(fileName -> this.fileSystemUtil
+                            .getProjectAnnotationsDir(userName, projectName)
+                            .resolve(fileName))
+                    .toList();
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error when reading cache file: " + e.getMessage());
+        }
+    }
+
+    private List<String> getNewLabels(List<String> oldLabels, LabelsUpdateInfo updateLabelsInfo) {
+        Stream<String> newLabelsStream = oldLabels.stream();
+        if (!updateLabelsInfo.deletedLabels().isEmpty()) {
+            newLabelsStream = newLabelsStream
+                    .filter(label -> !updateLabelsInfo.deletedLabels().contains(label));
+        }
+        if (!updateLabelsInfo.labelsMapping().isEmpty()) {
+            newLabelsStream = newLabelsStream
+                    .map(oldLabel -> {
+                        String newLabel = updateLabelsInfo.labelsMapping().get(oldLabel);
+                        if (newLabel == null) {
+                            newLabel = oldLabel;
+                        }
+                        return newLabel;
+                    });
+        }
+        List<String> newLabelsList = new ArrayList<>(newLabelsStream.toList());
+        newLabelsList.addAll(updateLabelsInfo.newLabels());
+        return newLabelsList;
     }
 }

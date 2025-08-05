@@ -2,6 +2,7 @@ package com.example.visionextreme.service;
 
 import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
+import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
 import com.example.visionextreme.exception.project.InvalidProjectNameException;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
@@ -76,15 +77,6 @@ public class ProjectService {
         this.annotationRepository.updateAnnotations(userName, projectName, updateAnnotationsInfo);
     }
 
-    public void updateLabels(
-            String userName,
-            String projectName,
-            List<String> labels
-    ) throws ProjectDoesntExistException {
-        throwIfDoesntExist(userName, projectName);
-        this.annotationRepository.updateLabels(userName, projectName, labels);
-    }
-
     public List<String> getImageNameList(String userName, String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
         return this.imageRepository.getImageNameList(userName, projectName);
@@ -115,6 +107,13 @@ public class ProjectService {
     public List<String> getProjectLabels(String userName, String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
         return this.annotationRepository.getProjectLabels(userName, projectName);
+    }
+    public void updateLabels(
+            String userName,
+            String projectName,
+            LabelsUpdateInfo labelsUpdateInfo) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        this.annotationRepository.updateLabels(userName, projectName, labelsUpdateInfo);
     }
 
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {

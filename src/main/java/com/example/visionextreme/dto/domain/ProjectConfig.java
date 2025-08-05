@@ -5,7 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -13,9 +14,9 @@ import java.util.Map;
 @NoArgsConstructor
 public class ProjectConfig {
     private String trainImagesPath;
-    private Map<Integer, String> classes;
+    private List<String> classes;
 
     public ProjectConfig(String trainImagesPath) {
-        this(trainImagesPath, Map.of());
+        this(trainImagesPath, new ArrayList<>());
     }
 }

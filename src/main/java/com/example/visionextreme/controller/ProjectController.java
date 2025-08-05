@@ -3,6 +3,7 @@ package com.example.visionextreme.controller;
 import com.example.visionextreme.dto.network.FileUploadInfoResponse;
 import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
+import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.dto.network.SuccessResponseBody;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
 import com.example.visionextreme.exception.project.InvalidProjectNameException;
@@ -135,13 +136,14 @@ public class ProjectController {
     }
 
     @PutMapping("/update-labels/{projectName}")
-    public ResponseEntity<SuccessResponseBody> updateLabels(
+    public List<String> updateLabels(
             @RequestHeader("Authorization") String authorizationHeader,
             @PathVariable("projectName") String projectName,
-            @RequestBody List<String> labels) {
+            @RequestBody LabelsUpdateInfo labelsUpdateInfo) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
         try {
-            this.projectService.updateLabels(userName, projectName, labels);
+            this.projectService.updateLabels(userName, projectName, labelsUpdateInfo);
+            return this.projectService.getProjectLabels(userName, projectName);
         }
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
@@ -149,7 +151,6 @@ public class ProjectController {
                     "Project doesnt exist."
             );
         }
-        return ResponseEntity.ok(new SuccessResponseBody("Ok."));
     }
 
     @GetMapping("/get-image-name-list/{projectName}")

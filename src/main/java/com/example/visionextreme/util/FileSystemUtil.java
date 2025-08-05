@@ -5,26 +5,19 @@ import com.example.visionextreme.dto.domain.ProjectConfig;
 import org.apache.tomcat.util.http.fileupload.FileUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.yaml.snakeyaml.DumperOptions;
-import org.yaml.snakeyaml.LoaderOptions;
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.constructor.Constructor;
-import org.yaml.snakeyaml.introspector.PropertyUtils;
-import org.yaml.snakeyaml.representer.Representer;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
-import java.util.Objects;
+import java.nio.file.StandardOpenOption;
+import java.util.*;
 
 @Component
 public class FileSystemUtil {
+
     @Value("${storage.directory.projects}")
     private String projectsStorageDir;
 
@@ -72,19 +65,38 @@ public class FileSystemUtil {
     }
 
     public void saveProjectConfig(ProjectConfig config, String userName, String projectName) throws IOException {
-        var yaml = createProjecConfigYaml();
         var configFilePath = this.getProjectConfigFilePath(userName, projectName);
-        try (FileWriter writer = new FileWriter(configFilePath.toString())) {
-            yaml.dump(config, writer);
+        List<String> lines = new ArrayList<>();
+        lines.add(String.format("train: %s", config.getTrainImagesPath()));
+        lines.add("classes:");
+        for (int i = 0; i < config.getClasses().size(); ++i) {
+            lines.add(String.format("  %d: %s", i, config.getClasses().get(i)));
         }
+        Files.write(
+                configFilePath,
+                lines,
+                StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING
+        );
     }
 
     public ProjectConfig readProjectConfig(String userName, String projectName) throws IOException {
-        var yaml = createProjecConfigYaml();
-        var configFilePath = this.getProjectConfigFilePath(userName, projectName);
-        try (FileReader reader = new FileReader(configFilePath.toFile())) {
-            return yaml.load(reader);
+        Path configFilePath = this.getProjectConfigFilePath(userName, projectName);
+        List<String> lines = Files.readAllLines(configFilePath);
+        String trainImagesPath = lines.get(0).substring("train: ".length() - 1);
+        List<String> labelNames = new ArrayList<>();
+        int classMapBeginIndex = lines.stream()
+                .filter(line -> line.startsWith("classes:"))
+                .findFirst()
+                .map(lines::indexOf)
+                .orElse(-1);
+        if (classMapBeginIndex != -1) {
+            for (int i = classMapBeginIndex + 1; i < lines.size(); ++ i) {
+                labelNames.add(lines.get(i).split(": ")[1]);
+            }
         }
+        return new ProjectConfig(trainImagesPath, labelNames);
     }
 
     public List<Annotation> readImageAnnotations(String userName, String projectName, String annotationFileName) {
@@ -101,29 +113,7 @@ public class FileSystemUtil {
         }
     }
 
-    private Yaml createProjecConfigYaml() {
-        DumperOptions options = new DumperOptions();
-        options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
-        options.setPrettyFlow(true);
-        options.setWidth(10000);
-
-        LoaderOptions loaderOptions = new LoaderOptions();
-
-        PropertyUtils propertyUtils = new PropertyUtils();
-        propertyUtils.setAllowReadOnlyProperties(true);
-        propertyUtils.setSkipMissingProperties(true);
-
-        Representer representer = new Representer(options);
-        representer.setPropertyUtils(propertyUtils);
-        representer.addClassTag(ProjectConfig.class, org.yaml.snakeyaml.nodes.Tag.MAP);
-
-        Constructor constructor = new Constructor(ProjectConfig.class, loaderOptions);
-        constructor.setPropertyUtils(propertyUtils);
-
-        return new Yaml(constructor, representer, options, loaderOptions);
-    }
-
-    private Annotation parseAnnotation(String annotationStr) {
+    public Annotation parseAnnotation(String annotationStr) {
         String[] parts = annotationStr.split(" ");
         try {
             int classIdx = Integer.parseInt(parts[0]);
