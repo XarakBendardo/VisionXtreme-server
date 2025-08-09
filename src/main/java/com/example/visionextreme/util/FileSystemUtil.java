@@ -9,10 +9,7 @@ import org.springframework.stereotype.Component;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
 import java.util.*;
 
 @Component
@@ -23,6 +20,15 @@ public class FileSystemUtil {
 
     @Value("${storage.directory.users}")
     private String usersStorageDir;
+
+    @Value("${storage.directory.models}")
+    private String modelStorageDir;
+
+    @Value("${storage.models.default-model}")
+    private String defaultModelPath;
+
+    @Value("${scripts.directory.root}")
+    private String scriptsDir;
 
     public final Path getUserProjectsDir(String userName) {
         return Paths.get(this.projectsStorageDir).resolve(userName);
@@ -50,6 +56,40 @@ public class FileSystemUtil {
 
     public Path getUserPath(String username) {
         return Paths.get(this.usersStorageDir).resolve(username);
+    }
+
+    public Path getModelsDirPath() {
+        return Paths.get(this.modelStorageDir);
+    }
+
+    public Path getDefaultModelPath() {
+        return Paths.get(defaultModelPath);
+    }
+
+    public Path getScriptsDir() {
+        return Paths.get(this.scriptsDir);
+    }
+
+    public boolean lockProjectDirectory(String userName, String projectName) {
+        try {
+            Files.createFile(this.getProjectDir(userName, projectName).resolve(".lock"));
+            return true;
+        }
+        catch (FileAlreadyExistsException e) {
+            return false;
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error occurred when trying to lock directory: " + e.getMessage());
+        }
+    }
+
+    public void unlockProjectDirectory(String userName, String projectName) {
+        try {
+            Files.delete(this.getProjectDir(userName, projectName).resolve(".lock"));
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error occurred when trying to unlock directory: " + e.getMessage());
+        }
     }
 
     public void clearDirectory(Path path) {

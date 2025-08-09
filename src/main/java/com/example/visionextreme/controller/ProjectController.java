@@ -232,4 +232,21 @@ public class ProjectController {
             );
         }
     }
+
+    @PostMapping("/run-vl-model/{projectName}")
+    public ResponseEntity<SuccessResponseBody> runVLModel(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            this.projectService.runVLModel(userName, projectName);
+            return ResponseEntity.ok(new SuccessResponseBody("Ok."));
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        }
+    }
 }

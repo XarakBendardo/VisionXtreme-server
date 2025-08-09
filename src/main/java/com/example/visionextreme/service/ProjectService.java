@@ -12,6 +12,7 @@ import com.example.visionextreme.repository.iface.ImageRepository;
 import com.example.visionextreme.repository.iface.AnnotationRepository;
 import com.example.visionextreme.repository.iface.ProjectRepository;
 import com.example.visionextreme.repository.iface.UserRepository;
+import com.example.visionextreme.runner.iface.VLModelRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,16 +25,18 @@ public class ProjectService {
     private final ImageRepository imageRepository;
     private final AnnotationRepository annotationRepository;
     private final UserRepository userRepository;
+    private final VLModelRunner vlModelRunner;
 
     public ProjectService(
             ProjectRepository projectRepository,
             ImageRepository imageRepository,
             AnnotationRepository annotationRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository, VLModelRunner vlModelRunner) {
         this.projectRepository = projectRepository;
         this.imageRepository = imageRepository;
         this.annotationRepository = annotationRepository;
         this.userRepository = userRepository;
+        this.vlModelRunner = vlModelRunner;
     }
 
     public List<String> getUserProjectList(String userName) throws UserDoesntExistException {
@@ -114,6 +117,11 @@ public class ProjectService {
             LabelsUpdateInfo labelsUpdateInfo) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
         this.annotationRepository.updateLabels(userName, projectName, labelsUpdateInfo);
+    }
+
+    public void runVLModel(String userName, String projectName) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        this.vlModelRunner.runModel(userName, projectName);
     }
 
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
