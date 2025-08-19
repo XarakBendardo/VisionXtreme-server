@@ -2,7 +2,6 @@ package com.example.visionextreme.controller;
 
 import com.example.visionextreme.dto.domain.Bbox;
 import com.example.visionextreme.dto.network.FileUploadInfoResponse;
-import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.dto.network.SuccessResponseBody;
@@ -196,7 +195,7 @@ public class ProjectController {
     }
 
     @GetMapping("/get-image-annotations/{projectName}")
-    public List<Annotation> getImageAnnotations(
+    public List<Bbox> getImageAnnotations(
             @RequestHeader("Authorization") String authorizationHeader,
             @PathVariable("projectName") String projectName,
             @RequestParam("imageName") String imageName) {

@@ -104,7 +104,7 @@ public class ProjectService {
         return this.imageRepository.getImage(userName, projectName, imageName);
     }
 
-    public List<Annotation> getImageAnnotations(
+    public List<Bbox> getImageAnnotations(
             String userName,
             String projectName,
             String imageName) throws ProjectDoesntExistException, ImageDoesntExistException {
@@ -112,7 +112,8 @@ public class ProjectService {
         if (!this.imageRepository.imgExist(userName, projectName, imageName)) {
             throw new ImageDoesntExistException(userName, projectName, imageName);
         }
-        return this.annotationRepository.getImageAnnotations(userName, projectName, imageName);
+        List<Annotation> annotations = this.annotationRepository.getImageAnnotations(userName, projectName, imageName);
+        return this.mapAnnotations2Boxes(userName, projectName, imageName, annotations);
     }
 
     public List<String> getProjectLabels(String userName, String projectName) throws ProjectDoesntExistException {
@@ -151,6 +152,13 @@ public class ProjectService {
                     double yCenter = (box.yLeft() + box.height() / 2.0) / imgDimension.height;
                     double widthNorm = (double) box.width() / imgDimension.width;
                     double heightNorm = (double) box.height() / imgDimension.height;
+                    System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAA");
+                    System.out.println(box.xLeft());
+                    System.out.println(box.width());
+                    System.out.println(box.width() / 2.0);
+                    System.out.println(imgDimension.width);
+                    System.out.println((double) imgDimension.width);
+                    System.out.println(xCenter);
 
                     return new Annotation(
                         box.classIdx(),
@@ -164,5 +172,34 @@ public class ProjectService {
             result.put(fileName, mapped);
         });
         return result;
+    }
+
+    private List<Bbox> mapAnnotations2Boxes(
+            String userName,
+            String projectName,
+            String imageName,
+            List<Annotation> annotations) {
+        Dimension imgDimension = this.imageRepository.getImageDimension(userName, projectName, imageName);
+        return annotations.stream()
+                .map(annotation -> {
+                    double boxWidth = annotation.width() * imgDimension.width;
+                    double boxHeight = annotation.height() * imgDimension.height;
+                    double xLeft = (annotation.xCenter() * (double) imgDimension.width) - (boxWidth / 2.0);
+                    double yLeft = (annotation.yCenter() * (double) imgDimension.height) - (boxHeight / 2.0);
+                    System.out.println("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB");
+                    System.out.println(annotation.xCenter());
+                    System.out.println(imgDimension.width);
+                    System.out.println((double) imgDimension.width);
+                    System.out.println(boxWidth);
+                    System.out.println(boxWidth / 2.0);
+                    return new Bbox(
+                            annotation.classIdx(),
+                            (int) Math.round(xLeft),
+                            (int) Math.round(yLeft),
+                            (int) Math.round(boxWidth),
+                            (int) Math.round(boxHeight)
+                    );
+                })
+                .toList();
     }
 }
