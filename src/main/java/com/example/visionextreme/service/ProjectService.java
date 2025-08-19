@@ -1,6 +1,7 @@
 package com.example.visionextreme.service;
 
 import com.example.visionextreme.dto.domain.Annotation;
+import com.example.visionextreme.dto.domain.Bbox;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
@@ -16,6 +17,8 @@ import com.example.visionextreme.runner.iface.VLModelRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.awt.*;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -75,9 +78,14 @@ public class ProjectService {
     public void updateAnnotations(
             String userName,
             String projectName,
-            Map<String, List<Annotation>> updateAnnotationsInfo) throws ProjectDoesntExistException {
+            Map<String, List<Bbox>> updateAnnotationsInfo) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
-        this.annotationRepository.updateAnnotations(userName, projectName, updateAnnotationsInfo);
+        Map<String, List<Annotation>> updateAnnotationsInfoMapped = this.mapBoxes2Annotations(
+                userName,
+                projectName,
+                updateAnnotationsInfo
+        );
+        this.annotationRepository.updateAnnotations(userName, projectName, updateAnnotationsInfoMapped);
     }
 
     public List<String> getImageNameList(String userName, String projectName) throws ProjectDoesntExistException {
@@ -128,5 +136,33 @@ public class ProjectService {
         if (!this.projectRepository.projectExists(userName, projectName)) {
             throw new ProjectDoesntExistException(userName, projectName);
         }
+    }
+
+    private Map<String, List<Annotation>> mapBoxes2Annotations(
+            String userName,
+            String projectName,
+            Map<String, List<Bbox>> boxes) {
+        var result = new HashMap<String, List<Annotation>>();
+        boxes.forEach((fileName, fileBoxes) -> {
+            Dimension imgDimension = this.imageRepository.getImageDimension(userName, projectName, fileName);
+            var mapped = fileBoxes.stream()
+                .map(box -> {
+                    double xCenter = (box.xLeft() + box.width() / 2.0) / imgDimension.width;
+                    double yCenter = (box.yLeft() + box.height() / 2.0) / imgDimension.height;
+                    double widthNorm = (double) box.width() / imgDimension.width;
+                    double heightNorm = (double) box.height() / imgDimension.height;
+
+                    return new Annotation(
+                        box.classIdx(),
+                        xCenter,
+                        yCenter,
+                        widthNorm,
+                        heightNorm
+                    );
+                })
+                .toList();
+            result.put(fileName, mapped);
+        });
+        return result;
     }
 }

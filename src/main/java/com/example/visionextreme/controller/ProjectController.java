@@ -1,5 +1,6 @@
 package com.example.visionextreme.controller;
 
+import com.example.visionextreme.dto.domain.Bbox;
 import com.example.visionextreme.dto.network.FileUploadInfoResponse;
 import com.example.visionextreme.dto.domain.Annotation;
 import com.example.visionextreme.dto.domain.Project;
@@ -121,7 +122,7 @@ public class ProjectController {
     public ResponseEntity<SuccessResponseBody> updateAnnotations(
             @RequestHeader("Authorization") String authorizationHeader,
             @PathVariable("projectName") String projectName,
-            @RequestBody Map<String, List<Annotation>> updateAnnotationsInfo) {
+            @RequestBody Map<String, List<Bbox>> updateAnnotationsInfo) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
         try {
             this.projectService.updateAnnotations(userName, projectName, updateAnnotationsInfo);
