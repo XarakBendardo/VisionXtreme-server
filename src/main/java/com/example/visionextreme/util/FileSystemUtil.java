@@ -92,6 +92,10 @@ public class FileSystemUtil {
         }
     }
 
+    public boolean isProjectDirectoryLocked(String userName, String projectName) {
+        return Files.exists(this.getProjectDir(userName, projectName).resolve(".lock"));
+    }
+
     public void clearDirectory(Path path) {
         try {
             FileUtils.deleteDirectory(new File(path.toString()));

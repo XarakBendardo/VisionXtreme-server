@@ -133,6 +133,11 @@ public class ProjectService {
         this.vlModelRunner.runModel(userName, projectName);
     }
 
+    public boolean isVLModelRunning(String userName, String projectName) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        return this.vlModelRunner.isModelRunning(userName, projectName);
+    }
+
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
         if (!this.projectRepository.projectExists(userName, projectName)) {
             throw new ProjectDoesntExistException(userName, projectName);

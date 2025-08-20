@@ -42,4 +42,9 @@ public class CmdVLModelRunner implements VLModelRunner {
             }).start();
         }
     }
+
+    @Override
+    public boolean isModelRunning(String userName, String projectName) {
+        return this.fileSystemUtil.isProjectDirectoryLocked(userName, projectName);
+    }
 }
