@@ -1,6 +1,6 @@
 package com.example.visionextreme.util;
 
-import com.example.visionextreme.dto.domain.Annotation;
+import com.example.visionextreme.dto.domain.AnnotationYoloFormat;
 import com.example.visionextreme.dto.domain.ProjectConfig;
 import org.apache.tomcat.util.http.fileupload.FileUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -150,7 +150,7 @@ public class FileSystemUtil {
         return new ProjectConfig(trainImagesPath, labelNames);
     }
 
-    public List<Annotation> readImageAnnotations(String userName, String projectName, String annotationFileName) {
+    public List<AnnotationYoloFormat> readImageAnnotations(String userName, String projectName, String annotationFileName) {
         Path labelsFilePath = this.getProjectAnnotationsDir(userName, projectName).resolve(annotationFileName);
         try {
             return Files.readAllLines(labelsFilePath, StandardCharsets.UTF_8)
@@ -164,7 +164,7 @@ public class FileSystemUtil {
         }
     }
 
-    public Annotation parseAnnotation(String annotationStr) {
+    public AnnotationYoloFormat parseAnnotation(String annotationStr) {
         String[] parts = annotationStr.split(" ");
         try {
             int classIdx = Integer.parseInt(parts[0]);
@@ -172,7 +172,7 @@ public class FileSystemUtil {
             double yCenter = Double.parseDouble(parts[2]);
             double width = Double.parseDouble(parts[3]);
             double height = Double.parseDouble(parts[4]);
-            return new Annotation(classIdx, xCenter, yCenter, width, height);
+            return new AnnotationYoloFormat(classIdx, xCenter, yCenter, width, height);
         }
         catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
             return null;

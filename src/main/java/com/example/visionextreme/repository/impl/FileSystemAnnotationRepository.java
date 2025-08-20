@@ -1,6 +1,6 @@
 package com.example.visionextreme.repository.impl;
 
-import com.example.visionextreme.dto.domain.Annotation;
+import com.example.visionextreme.dto.domain.AnnotationYoloFormat;
 import com.example.visionextreme.dto.domain.ProjectConfig;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.repository.iface.AnnotationRepository;
@@ -43,12 +43,12 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
     }
 
     @Override
-    public void updateAnnotations(String userName, String projectName, Map<String, List<Annotation>> updateAnnotationsInfo) {
+    public void updateAnnotations(String userName, String projectName, Map<String, List<AnnotationYoloFormat>> updateAnnotationsInfo) {
         Path annotationsDir = this.fileSystemUtil.getProjectAnnotationsDir(userName, projectName);
         updateAnnotationsInfo.forEach((imgFileName, imgAnnotations) -> {
             Path annotationFilePath = annotationsDir.resolve(this.getAnnotationFileName(imgFileName));
             List<String> lines = imgAnnotations.stream()
-                    .map(Annotation::toString)
+                    .map(AnnotationYoloFormat::toString)
                     .toList();
             try {
                 Files.write(annotationFilePath, lines, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
@@ -83,7 +83,7 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
     }
 
     @Override
-    public List<Annotation> getImageAnnotations(String userName, String projectName, String imageName) {
+    public List<AnnotationYoloFormat> getImageAnnotations(String userName, String projectName, String imageName) {
         return this.fileSystemUtil.readImageAnnotations(userName, projectName, this.getAnnotationFileName(imageName));
     }
 
@@ -133,13 +133,13 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
             List<String> oldLines = Files.readAllLines(filePath, StandardCharsets.UTF_8);
             List<String> newLines = oldLines.stream()
                     .map(this.fileSystemUtil::parseAnnotation)
-                    .filter(annotation -> newLabels.contains(oldLabels.get(annotation.classIdx())))
-                    .map(annotation -> new Annotation(
-                            newLabels.indexOf(oldLabels.get(annotation.classIdx())),
-                            annotation.xCenter(),
-                            annotation.yCenter(),
-                            annotation.width(),
-                            annotation.height()
+                    .filter(annotationYoloFormat -> newLabels.contains(oldLabels.get(annotationYoloFormat.classIdx())))
+                    .map(annotationYoloFormat -> new AnnotationYoloFormat(
+                            newLabels.indexOf(oldLabels.get(annotationYoloFormat.classIdx())),
+                            annotationYoloFormat.xCenter(),
+                            annotationYoloFormat.yCenter(),
+                            annotationYoloFormat.width(),
+                            annotationYoloFormat.height()
                     ).toString())
                     .toList();
             Files.write(

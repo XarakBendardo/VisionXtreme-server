@@ -26,12 +26,10 @@ public class CmdVLModelRunner implements VLModelRunner {
                         ",",
                         this.fileSystemUtil.readProjectConfig(userName, projectName).getClasses()
                 );
-                System.out.println(scriptName + ' ' + modelName + ' ' + projectDir + ' ' + classes);
                 processBuilder.command("python3", scriptName, modelName, projectDir, classes);
                 try {
                     Process process = processBuilder.start();
-                    int exitCode = process.waitFor();
-                    System.out.println(exitCode);
+                    process.waitFor();
                 } catch (IOException e) {
                     throw new RuntimeException("Error occurred when running model: " + e.getMessage());
                 } catch (InterruptedException e) {

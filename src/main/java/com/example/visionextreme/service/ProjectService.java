@@ -1,7 +1,7 @@
 package com.example.visionextreme.service;
 
-import com.example.visionextreme.dto.domain.Annotation;
-import com.example.visionextreme.dto.domain.Bbox;
+import com.example.visionextreme.dto.domain.AnnotationYoloFormat;
+import com.example.visionextreme.dto.domain.AnnotationStandardFormat;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
@@ -78,9 +78,9 @@ public class ProjectService {
     public void updateAnnotations(
             String userName,
             String projectName,
-            Map<String, List<Bbox>> updateAnnotationsInfo) throws ProjectDoesntExistException {
+            Map<String, List<AnnotationStandardFormat>> updateAnnotationsInfo) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
-        Map<String, List<Annotation>> updateAnnotationsInfoMapped = this.mapBoxes2Annotations(
+        Map<String, List<AnnotationYoloFormat>> updateAnnotationsInfoMapped = this.mapBoxes2Annotations(
                 userName,
                 projectName,
                 updateAnnotationsInfo
@@ -104,7 +104,7 @@ public class ProjectService {
         return this.imageRepository.getImage(userName, projectName, imageName);
     }
 
-    public List<Bbox> getImageAnnotations(
+    public List<AnnotationStandardFormat> getImageAnnotations(
             String userName,
             String projectName,
             String imageName) throws ProjectDoesntExistException, ImageDoesntExistException {
@@ -112,8 +112,8 @@ public class ProjectService {
         if (!this.imageRepository.imgExist(userName, projectName, imageName)) {
             throw new ImageDoesntExistException(userName, projectName, imageName);
         }
-        List<Annotation> annotations = this.annotationRepository.getImageAnnotations(userName, projectName, imageName);
-        return this.mapAnnotations2Boxes(userName, projectName, imageName, annotations);
+        List<AnnotationYoloFormat> annotationYoloFormats = this.annotationRepository.getImageAnnotations(userName, projectName, imageName);
+        return this.mapAnnotations2Boxes(userName, projectName, imageName, annotationYoloFormats);
     }
 
     public List<String> getProjectLabels(String userName, String projectName) throws ProjectDoesntExistException {
@@ -139,11 +139,11 @@ public class ProjectService {
         }
     }
 
-    private Map<String, List<Annotation>> mapBoxes2Annotations(
+    private Map<String, List<AnnotationYoloFormat>> mapBoxes2Annotations(
             String userName,
             String projectName,
-            Map<String, List<Bbox>> boxes) {
-        var result = new HashMap<String, List<Annotation>>();
+            Map<String, List<AnnotationStandardFormat>> boxes) {
+        var result = new HashMap<String, List<AnnotationYoloFormat>>();
         boxes.forEach((fileName, fileBoxes) -> {
             Dimension imgDimension = this.imageRepository.getImageDimension(userName, projectName, fileName);
             var mapped = fileBoxes.stream()
@@ -152,15 +152,8 @@ public class ProjectService {
                     double yCenter = (box.yLeft() + box.height() / 2.0) / imgDimension.height;
                     double widthNorm = (double) box.width() / imgDimension.width;
                     double heightNorm = (double) box.height() / imgDimension.height;
-                    System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAA");
-                    System.out.println(box.xLeft());
-                    System.out.println(box.width());
-                    System.out.println(box.width() / 2.0);
-                    System.out.println(imgDimension.width);
-                    System.out.println((double) imgDimension.width);
-                    System.out.println(xCenter);
 
-                    return new Annotation(
+                    return new AnnotationYoloFormat(
                         box.classIdx(),
                         xCenter,
                         yCenter,
@@ -174,26 +167,20 @@ public class ProjectService {
         return result;
     }
 
-    private List<Bbox> mapAnnotations2Boxes(
+    private List<AnnotationStandardFormat> mapAnnotations2Boxes(
             String userName,
             String projectName,
             String imageName,
-            List<Annotation> annotations) {
+            List<AnnotationYoloFormat> annotationYoloFormats) {
         Dimension imgDimension = this.imageRepository.getImageDimension(userName, projectName, imageName);
-        return annotations.stream()
-                .map(annotation -> {
-                    double boxWidth = annotation.width() * imgDimension.width;
-                    double boxHeight = annotation.height() * imgDimension.height;
-                    double xLeft = (annotation.xCenter() * (double) imgDimension.width) - (boxWidth / 2.0);
-                    double yLeft = (annotation.yCenter() * (double) imgDimension.height) - (boxHeight / 2.0);
-                    System.out.println("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB");
-                    System.out.println(annotation.xCenter());
-                    System.out.println(imgDimension.width);
-                    System.out.println((double) imgDimension.width);
-                    System.out.println(boxWidth);
-                    System.out.println(boxWidth / 2.0);
-                    return new Bbox(
-                            annotation.classIdx(),
+        return annotationYoloFormats.stream()
+                .map(annotationYoloFormat -> {
+                    double boxWidth = annotationYoloFormat.width() * imgDimension.width;
+                    double boxHeight = annotationYoloFormat.height() * imgDimension.height;
+                    double xLeft = (annotationYoloFormat.xCenter() * (double) imgDimension.width) - (boxWidth / 2.0);
+                    double yLeft = (annotationYoloFormat.yCenter() * (double) imgDimension.height) - (boxHeight / 2.0);
+                    return new AnnotationStandardFormat(
+                            annotationYoloFormat.classIdx(),
                             (int) Math.round(xLeft),
                             (int) Math.round(yLeft),
                             (int) Math.round(boxWidth),
