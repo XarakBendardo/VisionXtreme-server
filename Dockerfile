@@ -13,8 +13,7 @@ RUN mkdir -p  \
     ${APP_ROOT}/storage/models \
     ${APP_ROOT}/scripts
 COPY ${JAR_FILE} app.jar
-COPY run_model.py ${APP_ROOT}/scripts/run_model.py
-COPY download_model.py ${APP_ROOT}/scripts/download_model.py
+COPY src/main/resources/scripts/*.py ${APP_ROOT}/scripts/
 WORKDIR /
-RUN python3 ${APP_ROOT}/scripts/download_model.py
+RUN python3 ${APP_ROOT}/scripts/download_models.py
 ENTRYPOINT ["java", "-jar", "/app.jar"]

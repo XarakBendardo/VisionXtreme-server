@@ -19,7 +19,7 @@ public class CmdVLModelRunner implements VLModelRunner {
         if (this.fileSystemUtil.lockProjectDirectory(userName, projectName)) {
             new Thread(() -> {
                 ProcessBuilder processBuilder = new ProcessBuilder();
-                String scriptName = this.fileSystemUtil.getScriptsDir().resolve("run_model.py").toString();
+                String scriptName = this.fileSystemUtil.getScriptsDir().resolve("run_vl_model.py").toString();
                 String modelName = this.fileSystemUtil.getDefaultModelPath().toString();
                 String projectDir = this.fileSystemUtil.getProjectDir(userName, projectName).toString();
                 String classes = String.join(
