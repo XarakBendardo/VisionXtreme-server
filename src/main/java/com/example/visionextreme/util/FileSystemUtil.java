@@ -24,8 +24,11 @@ public class FileSystemUtil {
     @Value("${storage.directory.models}")
     private String modelStorageDir;
 
-    @Value("${storage.models.default-model}")
-    private String defaultModelPath;
+    @Value("${storage.models.default.model.vision-language}")
+    private String defaultVlModelPath;
+
+    @Value("${storage.models.default.model.detection}")
+    private String defaultDetectionModelPath;
 
     @Value("${scripts.directory.root}")
     private String scriptsDir;
@@ -62,8 +65,12 @@ public class FileSystemUtil {
         return Paths.get(this.modelStorageDir);
     }
 
-    public Path getDefaultModelPath() {
-        return Paths.get(defaultModelPath);
+    public Path getDefaultVlModelPath() {
+        return Paths.get(this.defaultVlModelPath);
+    }
+
+    public Path getDefaultDetectionModelPath() {
+        return Paths.get(this.defaultDetectionModelPath);
     }
 
     public Path getScriptsDir() {

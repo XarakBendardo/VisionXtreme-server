@@ -13,7 +13,7 @@ import com.example.visionextreme.repository.iface.ImageRepository;
 import com.example.visionextreme.repository.iface.AnnotationRepository;
 import com.example.visionextreme.repository.iface.ProjectRepository;
 import com.example.visionextreme.repository.iface.UserRepository;
-import com.example.visionextreme.runner.iface.VLModelRunner;
+import com.example.visionextreme.runner.iface.ModelRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,18 +28,18 @@ public class ProjectService {
     private final ImageRepository imageRepository;
     private final AnnotationRepository annotationRepository;
     private final UserRepository userRepository;
-    private final VLModelRunner vlModelRunner;
+    private final ModelRunner modelRunner;
 
     public ProjectService(
             ProjectRepository projectRepository,
             ImageRepository imageRepository,
             AnnotationRepository annotationRepository,
-            UserRepository userRepository, VLModelRunner vlModelRunner) {
+            UserRepository userRepository, ModelRunner modelRunner) {
         this.projectRepository = projectRepository;
         this.imageRepository = imageRepository;
         this.annotationRepository = annotationRepository;
         this.userRepository = userRepository;
-        this.vlModelRunner = vlModelRunner;
+        this.modelRunner = modelRunner;
     }
 
     public List<String> getUserProjectList(String userName) throws UserDoesntExistException {
@@ -130,12 +130,12 @@ public class ProjectService {
 
     public void runVLModel(String userName, String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
-        this.vlModelRunner.runModel(userName, projectName);
+        this.modelRunner.runVisionLanguageModel(userName, projectName);
     }
 
     public boolean isVLModelRunning(String userName, String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
-        return this.vlModelRunner.isModelRunning(userName, projectName);
+        return this.modelRunner.isVisionLanguageModelRunning(userName, projectName);
     }
 
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
