@@ -119,7 +119,8 @@ public class FileSystemUtil {
         Path configFilePath = this.getProjectConfigFilePath(userName, projectName);
         List<String> lines = new ArrayList<>();
         lines.add(String.format("train: %s", config.getTrainImagesPath()));
-        lines.add("classes:");
+        lines.add(String.format("val: %s", config.getTrainImagesPath()));
+        lines.add("names:");
         for (int i = 0; i < config.getClasses().size(); ++i) {
             lines.add(String.format("  %d: %s", i, config.getClasses().get(i)));
         }
@@ -149,7 +150,7 @@ public class FileSystemUtil {
         String trainImagesPath = lines.get(0).substring("train: ".length() - 1);
         List<String> labelNames = new ArrayList<>();
         int classMapBeginIndex = lines.stream()
-                .filter(line -> line.startsWith("classes:"))
+                .filter(line -> line.startsWith("names:"))
                 .findFirst()
                 .map(lines::indexOf)
                 .orElse(-1);

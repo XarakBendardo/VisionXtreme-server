@@ -138,6 +138,11 @@ public class ProjectService {
         return this.modelRunner.isVisionLanguageModelRunning(userName, projectName);
     }
 
+    public void trainDetectionModel(String userName, String projectName) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        this.modelRunner.trainDetectionModel(userName, projectName);
+    }
+
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
         if (!this.projectRepository.projectExists(userName, projectName)) {
             throw new ProjectDoesntExistException(userName, projectName);

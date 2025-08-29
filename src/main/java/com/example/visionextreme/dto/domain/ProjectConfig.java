@@ -14,9 +14,14 @@ import java.util.List;
 @NoArgsConstructor
 public class ProjectConfig {
     private String trainImagesPath;
+    private String valImagesPath;
     private List<String> classes;
 
     public ProjectConfig(String trainImagesPath) {
-        this(trainImagesPath, new ArrayList<>());
+        this(trainImagesPath, trainImagesPath, new ArrayList<>());
+    }
+
+    public ProjectConfig(String trainImagesPath, List<String> classes) {
+        this(trainImagesPath, trainImagesPath, classes);
     }
 }

@@ -39,7 +39,7 @@ public class CmdModelRunner implements ModelRunner {
     public void trainDetectionModel(String userName, String projectName) {
         String scriptName = this.fileSystemUtil.getScriptsDir().resolve("run_detection_model.py").toString();
         String modelName = this.fileSystemUtil.getDefaultDetectionModelPath().toString();
-        String projectConfigPath = this.fileSystemUtil.getProjectConfigFilePath(userName, projectName).toString();
+        String projectConfigPath = this.fileSystemUtil.getProjectDir(userName, projectName).toString();
         String numEpochs = "1";
         this.tryRunCommandInNewThreadWithLock(
                 userName,

@@ -266,4 +266,21 @@ public class ProjectController {
             );
         }
     }
+
+    @PostMapping("/train-detection-model/{projectName}")
+    public ResponseEntity<SuccessResponseBody> trainDetectionModel(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            this.projectService.trainDetectionModel(userName, projectName);
+            return ResponseEntity.ok(new SuccessResponseBody("Ok."));
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        }
+    }
 }
