@@ -2,6 +2,7 @@ package com.example.visionextreme.runner.impl;
 
 import com.example.visionextreme.runner.iface.ModelRunner;
 import com.example.visionextreme.util.FileSystemUtil;
+import static com.example.visionextreme.util.FileSystemUtil.LockReason;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -26,13 +27,14 @@ public class CmdModelRunner implements ModelRunner {
         this.tryRunCommandInNewThreadWithLock(
                 userName,
                 projectName,
+                LockReason.VL_MODEL_RUNNING,
                 "python3", scriptName, modelName, projectDir, classes
         );
     }
 
     @Override
     public boolean isVisionLanguageModelRunning(String userName, String projectName) {
-        return this.fileSystemUtil.isProjectDirectoryLocked(userName, projectName);
+        return this.fileSystemUtil.getDirectoryLockReason(userName, projectName) == LockReason.VL_MODEL_RUNNING;
     }
 
     @Override
@@ -44,17 +46,22 @@ public class CmdModelRunner implements ModelRunner {
         this.tryRunCommandInNewThreadWithLock(
                 userName,
                 projectName,
+                LockReason.DETECTION_MODEL_TRAINING,
                 "python3", scriptName, modelName, projectConfigPath, numEpochs
         );
     }
 
     @Override
     public boolean isDetectionModelTrainingRunning(String userName, String projectName) {
-        return this.fileSystemUtil.isProjectDirectoryLocked(userName, projectName);
+        return this.fileSystemUtil.getDirectoryLockReason(userName, projectName) == LockReason.DETECTION_MODEL_TRAINING;
     }
 
-    private void tryRunCommandInNewThreadWithLock(String userName, String projectName, String... command) {
-        if (this.fileSystemUtil.lockProjectDirectory(userName, projectName)) {
+    private void tryRunCommandInNewThreadWithLock(
+            String userName,
+            String projectName,
+            LockReason lockReason,
+            String... command) {
+        if (this.fileSystemUtil.lockProjectDirectory(userName, projectName, lockReason)) {
             new Thread(() -> {
                 ProcessBuilder processBuilder = new ProcessBuilder();
                 processBuilder.command(command);

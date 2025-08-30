@@ -33,6 +33,10 @@ public class FileSystemUtil {
     @Value("${scripts.directory.root}")
     private String scriptsDir;
 
+    public enum LockReason {
+        VL_MODEL_RUNNING, DETECTION_MODEL_TRAINING
+    }
+
     public final Path getUserProjectsDir(String userName) {
         return Paths.get(this.projectsStorageDir).resolve(userName);
     }
@@ -77,15 +81,29 @@ public class FileSystemUtil {
         return Paths.get(this.scriptsDir);
     }
 
-    public boolean lockProjectDirectory(String userName, String projectName) {
+    private Path getProjectLockFilePath(String userName, String projectName) {
+        return this.getProjectDir(userName, projectName).resolve(".lock");
+    }
+
+    public boolean lockProjectDirectory(String userName, String projectName, LockReason reason) {
+        Path lockFilePath = this.getProjectLockFilePath(userName, projectName);
         try {
-            Files.createFile(this.getProjectDir(userName, projectName).resolve(".lock"));
+            Files.createFile(lockFilePath);
+            Files.writeString(lockFilePath, reason.name());
             return true;
         }
         catch (FileAlreadyExistsException e) {
             return false;
         }
         catch (IOException e) {
+            try {
+                Files.delete(lockFilePath);
+            }
+            catch (IOException ex) {
+                throw new RuntimeException(
+                        "Failed to delete .lock file after unsuccessful directory locking." + ex.getMessage()
+                );
+            }
             throw new RuntimeException("Error occurred when trying to lock directory: " + e.getMessage());
         }
     }
@@ -101,6 +119,21 @@ public class FileSystemUtil {
 
     public boolean isProjectDirectoryLocked(String userName, String projectName) {
         return Files.exists(this.getProjectDir(userName, projectName).resolve(".lock"));
+    }
+
+    public LockReason getDirectoryLockReason(String userName, String projectName) {
+        if (this.isProjectDirectoryLocked(userName, projectName)) {
+            try {
+                String reasonString = Files.readString(this.getProjectLockFilePath(userName, projectName));
+                return LockReason.valueOf(reasonString);
+            }
+            catch (IOException e) {
+                throw new RuntimeException(
+                        "An error occurred when trying to read directory lock reason: " + e.getMessage()
+                );
+            }
+        }
+        return null;
     }
 
     public void clearDirectory(Path path) {
