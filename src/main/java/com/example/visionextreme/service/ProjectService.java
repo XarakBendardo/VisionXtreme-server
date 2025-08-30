@@ -17,6 +17,7 @@ import java.awt.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipOutputStream;
 
 @Service
 public class ProjectService {
@@ -155,6 +156,18 @@ public class ProjectService {
             throw new ModelHasntBeenTrainedException(userName, projectName);
         }
         return this.detectionModelRepository.getDetectionModelTrainingResults(userName, projectName);
+    }
+
+    public void streamTrainingResultsDirectoryZip(
+            String userName,
+            String projectName,
+            ZipOutputStream zipOut
+    ) throws ProjectDoesntExistException, ModelHasntBeenTrainedException {
+        throwIfDoesntExist(userName, projectName);
+        if (!this.detectionModelRepository.hasModelBeenTrained(userName, projectName)) {
+            throw new ModelHasntBeenTrainedException(userName, projectName);
+        }
+        this.detectionModelRepository.streamTrainingResultsDirectoryZip(userName, projectName, zipOut);
     }
 
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {

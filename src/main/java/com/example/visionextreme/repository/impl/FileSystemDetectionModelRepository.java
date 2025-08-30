@@ -6,10 +6,14 @@ import com.example.visionextreme.util.FileSystemUtil;
 import org.springframework.stereotype.Repository;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Repository
 public class FileSystemDetectionModelRepository implements DetectionModelRepository {
@@ -39,6 +43,28 @@ public class FileSystemDetectionModelRepository implements DetectionModelReposit
             return new DetectionModelTrainingResults(resultsImg, labelsImg, confusionMatrixImg, batchImages);
         } catch (IOException e) {
             throw new RuntimeException("Error occurred when reading training results: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void streamTrainingResultsDirectoryZip(String userName, String projectName, ZipOutputStream zipOut) {
+        Path resultsDir = this.fileSystemUtil.getDetectionModelTrainingResultDir(userName, projectName);
+        try(Stream<Path> stream = Files.walk(resultsDir)) {
+            stream
+                .filter(path -> !Files.isDirectory(path))
+                .forEach(path -> {
+                    ZipEntry zipEntry = new ZipEntry(resultsDir.relativize(path).toString());
+                    try (InputStream inputStream = Files.newInputStream(path)) {
+                        zipOut.putNextEntry(zipEntry);
+                        inputStream.transferTo(zipOut);
+                        zipOut.closeEntry();
+                    } catch (IOException e) {
+                        throw new RuntimeException("Error when streaming zip directory: " + e.getMessage());
+                    }
+                });
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error when streaming zip directory: " + e.getMessage());
         }
     }
 }

@@ -16,6 +16,7 @@ import com.example.visionextreme.exception.user.UserDoesntExistException;
 import com.example.visionextreme.security.jwt.JwtUtil;
 import com.example.visionextreme.service.ProjectService;
 import com.example.visionextreme.validator.iface.UploadImageValidator;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,8 +24,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipOutputStream;
 
 @RestController
 @RequestMapping("/api/project")
@@ -304,6 +307,34 @@ public class ProjectController {
                     HttpStatus.NOT_FOUND,
                     "Model has not been trained in provided project."
             );
+        }
+    }
+
+    @GetMapping("/get-training-results-zip/{projectName}")
+    public void downloadTrainingResultsZip(
+        @RequestHeader("Authorization") String authorizationHeader,
+        @PathVariable("projectName") String projectName,
+        HttpServletResponse response) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream())) {
+            response.setContentType("application/zip");
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + projectName + ".zip\"");
+            this.projectService.streamTrainingResultsDirectoryZip(userName, projectName, zipOut);
+            zipOut.finish();
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        } catch (ModelHasntBeenTrainedException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Model has not been trained in provided project."
+            );
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error when streaming zip file." + e.getMessage());
         }
     }
 }
