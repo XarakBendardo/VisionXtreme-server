@@ -1,19 +1,14 @@
 package com.example.visionextreme.service;
 
-import com.example.visionextreme.dto.domain.AnnotationYoloFormat;
-import com.example.visionextreme.dto.domain.AnnotationStandardFormat;
-import com.example.visionextreme.dto.domain.Project;
-import com.example.visionextreme.dto.domain.ProjectStatusInfo;
+import com.example.visionextreme.dto.domain.*;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
+import com.example.visionextreme.exception.model.ModelHasntBeenTrainedException;
 import com.example.visionextreme.exception.project.InvalidProjectNameException;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
 import com.example.visionextreme.exception.user.UserDoesntExistException;
-import com.example.visionextreme.repository.iface.ImageRepository;
-import com.example.visionextreme.repository.iface.AnnotationRepository;
-import com.example.visionextreme.repository.iface.ProjectRepository;
-import com.example.visionextreme.repository.iface.UserRepository;
+import com.example.visionextreme.repository.iface.*;
 import com.example.visionextreme.runner.iface.ModelRunner;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,17 +24,19 @@ public class ProjectService {
     private final ImageRepository imageRepository;
     private final AnnotationRepository annotationRepository;
     private final UserRepository userRepository;
+    private final DetectionModelRepository detectionModelRepository;
     private final ModelRunner modelRunner;
 
     public ProjectService(
             ProjectRepository projectRepository,
             ImageRepository imageRepository,
             AnnotationRepository annotationRepository,
-            UserRepository userRepository, ModelRunner modelRunner) {
+            UserRepository userRepository, DetectionModelRepository detectionModelRepository, ModelRunner modelRunner) {
         this.projectRepository = projectRepository;
         this.imageRepository = imageRepository;
         this.annotationRepository = annotationRepository;
         this.userRepository = userRepository;
+        this.detectionModelRepository = detectionModelRepository;
         this.modelRunner = modelRunner;
     }
 
@@ -147,6 +144,17 @@ public class ProjectService {
     public void trainDetectionModel(String userName, String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
         this.modelRunner.trainDetectionModel(userName, projectName);
+    }
+
+    public DetectionModelTrainingResults getDetectionModelTrainingResults(
+            String userName,
+            String projectName
+    ) throws ProjectDoesntExistException, ModelHasntBeenTrainedException {
+        throwIfDoesntExist(userName, projectName);
+        if (!this.detectionModelRepository.hasModelBeenTrained(userName, projectName)) {
+            throw new ModelHasntBeenTrainedException(userName, projectName);
+        }
+        return this.detectionModelRepository.getDetectionModelTrainingResults(userName, projectName);
     }
 
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {

@@ -81,6 +81,10 @@ public class FileSystemUtil {
         return Paths.get(this.scriptsDir);
     }
 
+    public Path getDetectionModelTrainingResultDir(String userName, String projectName) {
+        return this.getProjectDir(userName, projectName).resolve("runs").resolve("train");
+    }
+
     private Path getProjectLockFilePath(String userName, String projectName) {
         return this.getProjectDir(userName, projectName).resolve(".lock");
     }

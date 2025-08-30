@@ -1,12 +1,14 @@
 package com.example.visionextreme.controller;
 
 import com.example.visionextreme.dto.domain.AnnotationStandardFormat;
+import com.example.visionextreme.dto.domain.DetectionModelTrainingResults;
 import com.example.visionextreme.dto.network.FileUploadInfoResponse;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.dto.domain.ProjectStatusInfo;
 import com.example.visionextreme.dto.network.SuccessResponseBody;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
+import com.example.visionextreme.exception.model.ModelHasntBeenTrainedException;
 import com.example.visionextreme.exception.project.InvalidProjectNameException;
 import com.example.visionextreme.exception.project.ProjectAlreadyExistsException;
 import com.example.visionextreme.exception.project.ProjectDoesntExistException;
@@ -280,6 +282,27 @@ public class ProjectController {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Project doesn't exist."
+            );
+        }
+    }
+
+    @GetMapping("/get-training-results/{projectName}")
+    public DetectionModelTrainingResults getTrainingResults(
+           @RequestHeader("Authorization") String authorizationHeader,
+           @PathVariable("projectName") String projectName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            return this.projectService.getDetectionModelTrainingResults(userName, projectName);
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        } catch (ModelHasntBeenTrainedException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Model has not been trained in provided project."
             );
         }
     }
