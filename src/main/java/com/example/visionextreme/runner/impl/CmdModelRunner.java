@@ -1,5 +1,6 @@
 package com.example.visionextreme.runner.impl;
 
+import com.example.visionextreme.dto.domain.TrainingInfo;
 import com.example.visionextreme.runner.iface.ModelRunner;
 import com.example.visionextreme.util.FileSystemUtil;
 import static com.example.visionextreme.util.FileSystemUtil.LockReason;
@@ -38,11 +39,11 @@ public class CmdModelRunner implements ModelRunner {
     }
 
     @Override
-    public void trainDetectionModel(String userName, String projectName) {
+    public void trainDetectionModel(String userName, String projectName, TrainingInfo trainingInfo) {
         String scriptName = this.fileSystemUtil.getScriptsDir().resolve("run_detection_model.py").toString();
         String modelName = this.fileSystemUtil.getDefaultDetectionModelPath().toString();
         String projectConfigPath = this.fileSystemUtil.getProjectDir(userName, projectName).toString();
-        String numEpochs = "1";
+        String numEpochs = String.valueOf(trainingInfo.epochsCount());
         this.tryRunCommandInNewThreadWithLock(
                 userName,
                 projectName,

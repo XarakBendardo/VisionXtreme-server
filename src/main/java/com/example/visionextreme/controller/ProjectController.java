@@ -1,11 +1,8 @@
 package com.example.visionextreme.controller;
 
-import com.example.visionextreme.dto.domain.AnnotationStandardFormat;
-import com.example.visionextreme.dto.domain.DetectionModelTrainingResults;
+import com.example.visionextreme.dto.domain.*;
 import com.example.visionextreme.dto.network.FileUploadInfoResponse;
-import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
-import com.example.visionextreme.dto.domain.ProjectStatusInfo;
 import com.example.visionextreme.dto.network.SuccessResponseBody;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
 import com.example.visionextreme.exception.model.ModelHasntBeenTrainedException;
@@ -275,10 +272,11 @@ public class ProjectController {
     @PostMapping("/train-detection-model/{projectName}")
     public ResponseEntity<SuccessResponseBody> trainDetectionModel(
             @RequestHeader("Authorization") String authorizationHeader,
-            @PathVariable("projectName") String projectName) {
+            @PathVariable("projectName") String projectName,
+            @RequestBody TrainingInfo trainingInfo) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
         try {
-            this.projectService.trainDetectionModel(userName, projectName);
+            this.projectService.trainDetectionModel(userName, projectName, trainingInfo);
             return ResponseEntity.ok(new SuccessResponseBody("Ok."));
         }
         catch (ProjectDoesntExistException e) {

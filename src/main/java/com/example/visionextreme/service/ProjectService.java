@@ -142,9 +142,12 @@ public class ProjectService {
         );
     }
 
-    public void trainDetectionModel(String userName, String projectName) throws ProjectDoesntExistException {
+    public void trainDetectionModel(
+            String userName,
+            String projectName,
+            TrainingInfo trainingInfo) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
-        this.modelRunner.trainDetectionModel(userName, projectName);
+        this.modelRunner.trainDetectionModel(userName, projectName, trainingInfo);
     }
 
     public DetectionModelTrainingResults getDetectionModelTrainingResults(
