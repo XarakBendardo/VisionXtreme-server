@@ -3,6 +3,7 @@ package com.example.visionextreme.service;
 import com.example.visionextreme.dto.domain.AnnotationYoloFormat;
 import com.example.visionextreme.dto.domain.AnnotationStandardFormat;
 import com.example.visionextreme.dto.domain.Project;
+import com.example.visionextreme.dto.domain.ProjectStatusInfo;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
 import com.example.visionextreme.exception.project.InvalidProjectNameException;
@@ -133,9 +134,14 @@ public class ProjectService {
         this.modelRunner.runVisionLanguageModel(userName, projectName);
     }
 
-    public boolean isVLModelRunning(String userName, String projectName) throws ProjectDoesntExistException {
+    public ProjectStatusInfo getProjectStatusInfo(
+            String userName,
+            String projectName) throws ProjectDoesntExistException {
         throwIfDoesntExist(userName, projectName);
-        return this.modelRunner.isVisionLanguageModelRunning(userName, projectName);
+        return new ProjectStatusInfo(
+                this.modelRunner.isVisionLanguageModelRunning(userName, projectName),
+                this.modelRunner.isDetectionModelTrainingRunning(userName, projectName)
+        );
     }
 
     public void trainDetectionModel(String userName, String projectName) throws ProjectDoesntExistException {

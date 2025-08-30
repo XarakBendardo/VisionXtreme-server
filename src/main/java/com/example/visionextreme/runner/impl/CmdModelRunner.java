@@ -49,7 +49,7 @@ public class CmdModelRunner implements ModelRunner {
     }
 
     @Override
-    public boolean isDetectionModelRunning(String userName, String projectName) {
+    public boolean isDetectionModelTrainingRunning(String userName, String projectName) {
         return this.fileSystemUtil.isProjectDirectoryLocked(userName, projectName);
     }
 

@@ -4,7 +4,7 @@ import com.example.visionextreme.dto.domain.AnnotationStandardFormat;
 import com.example.visionextreme.dto.network.FileUploadInfoResponse;
 import com.example.visionextreme.dto.domain.Project;
 import com.example.visionextreme.dto.network.LabelsUpdateInfo;
-import com.example.visionextreme.dto.network.ProjectVLModelStatus;
+import com.example.visionextreme.dto.domain.ProjectStatusInfo;
 import com.example.visionextreme.dto.network.SuccessResponseBody;
 import com.example.visionextreme.exception.image.ImageDoesntExistException;
 import com.example.visionextreme.exception.project.InvalidProjectNameException;
@@ -251,13 +251,13 @@ public class ProjectController {
         }
     }
 
-    @GetMapping("/get-is-vl-model-running/{projectName}")
-    public ProjectVLModelStatus getIsVLModelRunning(
+    @GetMapping("/get-project-status-info/{projectName}")
+    public ProjectStatusInfo getProjectStatusInfo(
             @RequestHeader("Authorization") String authorizationHeader,
             @PathVariable("projectName") String projectName) {
         String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
         try {
-            return new ProjectVLModelStatus(this.projectService.isVLModelRunning(userName, projectName));
+            return this.projectService.getProjectStatusInfo(userName, projectName);
         }
         catch (ProjectDoesntExistException e) {
             throw new ResponseStatusException(
