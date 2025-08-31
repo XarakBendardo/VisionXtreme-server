@@ -83,6 +83,24 @@ public class ProjectController {
         }
     }
 
+    @DeleteMapping("/delete/{projectName}")
+    public ResponseEntity<SuccessResponseBody> deleteProject(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try {
+            this.projectService.deleteProject(userName, projectName);
+            return ResponseEntity.ok(
+                    new SuccessResponseBody("Project successfully deleted")
+            );
+        } catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        }
+    }
+
     @GetMapping("/file-upload-info")
     public ResponseEntity<FileUploadInfoResponse> getFileUploadInfo() {
         int megabytes2bytes = 1048576;

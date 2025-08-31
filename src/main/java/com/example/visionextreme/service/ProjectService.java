@@ -60,6 +60,11 @@ public class ProjectService {
         return this.projectRepository.createProject(userName, projectName);
     }
 
+    public void deleteProject(String userName, String projectName) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        this.projectRepository.deleteProject(userName, projectName);
+    }
+
     public void uploadImageChunk(
             String userName,
             String projectName,

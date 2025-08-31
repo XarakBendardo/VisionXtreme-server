@@ -8,4 +8,5 @@ public interface ProjectRepository {
     boolean projectExists(String userName, String projectName);
     Project createProject(String userName, String projectName);
     List<String> getUserProjectList(String userName);
+    void deleteProject(String userName, String projectName);
 }

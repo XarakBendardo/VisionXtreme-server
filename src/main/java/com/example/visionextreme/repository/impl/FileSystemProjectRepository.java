@@ -55,4 +55,16 @@ public class FileSystemProjectRepository implements ProjectRepository {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    public void deleteProject(String userName, String projectName) {
+        Path projectDir = this.fileSystemUtil.getProjectDir(userName, projectName);
+        try {
+            this.fileSystemUtil.clearDirectory(projectDir);
+            Files.delete(projectDir);
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error occurred when deleting project directory: " + e.getMessage());
+        }
+    }
 }
