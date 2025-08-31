@@ -8,9 +8,13 @@ import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Component
 public class FileSystemUtil {
@@ -149,6 +153,26 @@ public class FileSystemUtil {
             throw new RuntimeException(
                     "Error when deleting directory: '" + path + "'. Error message: " + e.getMessage()
             );
+        }
+    }
+
+    public void streamDirectoryZip(Path directoryPath, ZipOutputStream zipOut) {
+        try(Stream<Path> stream = Files.walk(directoryPath)) {
+            stream
+                    .filter(path -> !Files.isDirectory(path))
+                    .forEach(path -> {
+                        ZipEntry zipEntry = new ZipEntry(directoryPath.relativize(path).toString());
+                        try (InputStream inputStream = Files.newInputStream(path)) {
+                            zipOut.putNextEntry(zipEntry);
+                            inputStream.transferTo(zipOut);
+                            zipOut.closeEntry();
+                        } catch (IOException e) {
+                            throw new RuntimeException("Error when adding file " + path + " to zip: " + e.getMessage());
+                        }
+                    });
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error when streaming zip directory: " + e.getMessage());
         }
     }
 
