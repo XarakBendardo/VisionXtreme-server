@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import java.util.zip.ZipOutputStream;
 
 @Repository
 public class FileSystemAnnotationRepository implements AnnotationRepository {
@@ -85,6 +86,13 @@ public class FileSystemAnnotationRepository implements AnnotationRepository {
     @Override
     public List<AnnotationYoloFormat> getImageAnnotations(String userName, String projectName, String imageName) {
         return this.fileSystemUtil.readImageAnnotations(userName, projectName, this.getAnnotationFileName(imageName));
+    }
+
+    @Override
+    public void streamAnnotationsDirectoryZip(String userName, String projectName, ZipOutputStream zipOut) {
+        Path annotationsDir = this.fileSystemUtil.getProjectAnnotationsDir(userName, projectName);
+        System.out.println(annotationsDir);
+        this.fileSystemUtil.streamDirectoryZip(annotationsDir, zipOut);
     }
 
     private String getAnnotationFileName(String imgFileName) {

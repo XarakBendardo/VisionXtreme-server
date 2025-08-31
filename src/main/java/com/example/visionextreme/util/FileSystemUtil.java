@@ -161,6 +161,7 @@ public class FileSystemUtil {
             stream
                     .filter(path -> !Files.isDirectory(path))
                     .forEach(path -> {
+                        System.out.println(path);
                         ZipEntry zipEntry = new ZipEntry(directoryPath.relativize(path).toString());
                         try (InputStream inputStream = Files.newInputStream(path)) {
                             zipOut.putNextEntry(zipEntry);

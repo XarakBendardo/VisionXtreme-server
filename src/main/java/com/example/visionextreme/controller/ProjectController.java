@@ -335,4 +335,28 @@ public class ProjectController {
             throw new RuntimeException("Error when streaming zip file." + e.getMessage());
         }
     }
+
+    @GetMapping("/get-annotations-zip/{projectName}")
+    public void downloadAnnotationsZip(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @PathVariable("projectName") String projectName,
+            HttpServletResponse response) {
+        String userName = this.jwtUtil.getUserNameFromAuthorizationHeader(authorizationHeader);
+        try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream())) {
+            response.setContentType("application/zip");
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + projectName + ".zip\"");
+            this.projectService.streamAnnotationsDirectoryZip(userName, projectName, zipOut);
+            zipOut.finish();
+            response.flushBuffer();
+        }
+        catch (ProjectDoesntExistException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Project doesn't exist."
+            );
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Error when streaming zip file." + e.getMessage());
+        }
+    }
 }

@@ -173,6 +173,15 @@ public class ProjectService {
         this.detectionModelRepository.streamTrainingResultsDirectoryZip(userName, projectName, zipOut);
     }
 
+    public void streamAnnotationsDirectoryZip(
+            String userName,
+            String projectName,
+            ZipOutputStream zipOut
+    ) throws ProjectDoesntExistException {
+        throwIfDoesntExist(userName, projectName);
+        this.annotationRepository.streamAnnotationsDirectoryZip(userName, projectName, zipOut);
+    }
+
     private void throwIfDoesntExist(String userName, String projectName) throws ProjectDoesntExistException {
         if (!this.projectRepository.projectExists(userName, projectName)) {
             throw new ProjectDoesntExistException(userName, projectName);
