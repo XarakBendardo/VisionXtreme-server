@@ -41,6 +41,10 @@ public class FileSystemUtil {
         VL_MODEL_RUNNING, DETECTION_MODEL_TRAINING
     }
 
+    public Path getProjectsStorageDir() {
+        return Paths.get(this.projectsStorageDir);
+    }
+
     public final Path getUserProjectsDir(String userName) {
         return Paths.get(this.projectsStorageDir).resolve(userName);
     }
@@ -67,10 +71,6 @@ public class FileSystemUtil {
 
     public Path getUserPath(String username) {
         return Paths.get(this.usersStorageDir).resolve(username);
-    }
-
-    public Path getModelsDirPath() {
-        return Paths.get(this.modelStorageDir);
     }
 
     public Path getDefaultVlModelPath() {
